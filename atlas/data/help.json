@@ -11,15 +11,15 @@
    "en": "Two programs, one project: from the first diagram to the operator panel and firmware",
    "zh": "两个程序，一个项目：从第一张功能块图到操作面板和固件"
   },
-  "built_at": "2026-12-25T07:44:39+10:00",
-  "updated_at": "2026-12-23T20:45:52+10:00",
+  "built_at": "2026-12-27T08:00:03+10:00",
+  "updated_at": "2026-12-27T07:54:18+10:00",
   "source_path": "content/help.json",
   "source_program": "SiaPLC-Atlas",
-  "source_version": "0.1.65",
+  "source_version": "0.1.74",
   "source_exists": true,
   "freshness": "snapshot",
   "source_files": 17,
-  "source_fingerprint": "985712e4c5defaebfee1d20a067b242fdddb6c3ec25ce07c0ada19caa6b481ed",
+  "source_fingerprint": "14801a1e3aaa014dd918f15207e28f448150611c5eda8010447d8a742190e285",
   "count": 9,
   "chapters": 57,
   "version": "2026.12.23-2",
@@ -28,7 +28,7 @@
   "source_programs": [
    {
     "program": "SiaPLC-FBD-Mini",
-    "version": "0.5.486",
+    "version": "0.5.500",
     "role": {
      "ru": "рабочее место инженера",
      "en": "engineer workstation",
@@ -37,7 +37,7 @@
    },
    {
     "program": "SiaPLC-HMI-Mini",
-    "version": "0.1.97",
+    "version": "0.1.101",
     "role": {
      "ru": "экран оператора",
      "en": "operator screen",
@@ -2012,7 +2012,7 @@
    "text": {
     "ru": [
      "Этот раздел — для авторов новых блоков; обычному пользователю он не нужен, готовые блоки уже есть в палитре. tpl (template) — шаблон, фрагмент текста на языке C++ для одного блока. Шаблоны лежат в папке Codegen\\Templates\\blocks; в каталоге на 20.12.2026 их 161. C++ — язык программирования, на котором пишутся шаблоны; собирающему схему писать на нём не нужно. Когда схема готова, генератор берёт шаблон каждого блока, подставляет параметры (номер вывода, время, адрес) и складывает всё в main.cpp.",
-     "Если для блока нет шаблона, сборка остановится и скажет, какого файла не хватает. Это подсказка автору, а не поломка. Свои паспорта и шаблоны кладут в открытую папку USER-STANDART рядом с программой: паспорт — в USER-STANDART\\Passports\\имя_группы\\id_блока.json, шаблон — по пути из codegen.snippet внутри USER-STANDART\\Templates (либо по этому же пути от корня USER-STANDART). Одинаковый id паспорта или путь шаблона из USER-STANDART перекрывает мастер-версию. Мастер-папку Standards ради своих блоков не меняют.",
+     "Если для блока нет шаблона, сборка остановится и скажет, какого файла не хватает. Это подсказка автору, а не поломка. Свои паспорта и шаблоны кладут в открытую папку USER-STANDARD рядом с программой: паспорт — в USER-STANDARD\\Passports\\имя_группы\\id_блока.json, шаблон — по пути из codegen.snippet внутри USER-STANDARD\\Templates (либо по этому же пути от корня USER-STANDARD). Одинаковый id паспорта или путь шаблона из USER-STANDARD перекрывает мастер-версию. Мастер-папку Standards ради своих блоков не меняют.",
      "Паспорт — JSON-файл формата siaplc/passport/1. Поле id — уникальное имя блока в схеме и проводах; kind — техническая природа (logic, hardware, ui); у рабочего блока group — одна из десяти функциональных групп, а визуальные ui.* помечаются отдельно как «только для плаката»; human (problem, how, tip) — объяснение для человека, которое видно в подсказках; inputs и outputs — пины с типами bool, integer, float/real, string; parameters — настройки с типами, диапазонами, шагом и значениями по умолчанию. Блок codegen — мост к генератору: class — имя класса в прошивке, snippet — путь к шаблону, method — как вызывать вход или выход, default — что подставить, если пин не подключён; init и update — функции начала и цикла; libraries — нужные библиотеки. Имя класса, метода и шаблона должно совпадать с тем, что реально есть в коде.",
      "Пример tpl: таймер TON. Вот сокращённый фрагмент настоящего шаблона blocks/ton.cpp.tpl:",
      "class Ton {",
@@ -2032,7 +2032,7 @@
     ],
     "en": [
      "This section is for authors of new blocks; an ordinary user does not need it, ready blocks are already in the palette. tpl (template) is a template, a piece of C++ text for one block. Templates live in Codegen\\Templates\\blocks; the catalogue of 20.12.2026 has 161 of them. C++ is the programming language the templates are written in; a person drawing a diagram does not need to write it. When the diagram is ready, the generator takes each block's template, substitutes parameters (pin number, time, address) and puts everything into main.cpp.",
-     "If a block has no template, the build stops and says which file is missing. That is a hint to the author, not a breakdown. Custom passports and templates go into the open USER-STANDART folder next to the program: a passport into USER-STANDART\\Passports\\group_name\\block_id.json, a template along the path from codegen.snippet inside USER-STANDART\\Templates (or the same path from the USER-STANDART root). The same passport id or template path in USER-STANDART overrides the master version. The master Standards folder is not changed for custom blocks.",
+     "If a block has no template, the build stops and says which file is missing. That is a hint to the author, not a breakdown. Custom passports and templates go into the open USER-STANDARD folder next to the program: a passport into USER-STANDARD\\Passports\\group_name\\block_id.json, a template along the path from codegen.snippet inside USER-STANDARD\\Templates (or the same path from the USER-STANDARD root). The same passport id or template path in USER-STANDARD overrides the master version. The master Standards folder is not changed for custom blocks.",
      "A passport is a JSON file of format siaplc/passport/1. id is the unique block name in diagrams and wires; kind is its technical nature (logic, hardware, ui); for a working block group is one of the ten functional groups, while visual ui.* items are marked separately as poster-only; human (problem, how, tip) is the plain-language explanation shown in hints; inputs and outputs are pins with types bool, integer, float/real, string; parameters are settings with types, ranges, steps and defaults. The codegen block is the bridge to the generator: class is the class name in firmware, snippet is the template path, method says how to call an input or output, default is what to use when a pin is unconnected; init and update are start and cycle functions; libraries lists needed libraries. Class, method and template names must match what actually exists in the code.",
      "Example tpl: the TON timer. Here is a shortened excerpt of the real blocks/ton.cpp.tpl template:",
      "class Ton {",
@@ -2052,7 +2052,7 @@
     ],
     "zh": [
      "本节面向新功能块的作者；普通用户不需要它，现成的功能块已经在面板里。tpl（template，模板）是单个功能块的一段 C++ 文本。模板放在 Codegen\\Templates\\blocks 文件夹；20.12.2026 的目录中共有 161 个。C++ 是编写模板所用的编程语言；画图的人不需要用它写程序。图准备好后，生成器取每个功能块的模板，填入参数（引脚号、时间、地址），汇总成 main.cpp。",
-     "如果某个功能块没有模板，构建会停下并指出缺少哪个文件。这是给作者的提示，不是故障。自己的护照和模板放在程序旁的开放文件夹 USER-STANDART 中：护照放在 USER-STANDART\\Passports\\group_name\\block_id.json，模板放在 USER-STANDART\\Templates 下 codegen.snippet 指定的路径（或从 USER-STANDART 根开始的同一路径）。USER-STANDART 中相同的护照 id 或模板路径会覆盖主版本。不要为了自己的功能块去改主目录 Standards。",
+     "如果某个功能块没有模板，构建会停下并指出缺少哪个文件。这是给作者的提示，不是故障。自己的护照和模板放在程序旁的开放文件夹 USER-STANDARD 中：护照放在 USER-STANDARD\\Passports\\group_name\\block_id.json，模板放在 USER-STANDARD\\Templates 下 codegen.snippet 指定的路径（或从 USER-STANDARD 根开始的同一路径）。USER-STANDARD 中相同的护照 id 或模板路径会覆盖主版本。不要为了自己的功能块去改主目录 Standards。",
      "护照是格式为 siaplc/passport/1 的 JSON 文件。id 是功能块在功能块图和导线中的唯一名称；kind 是技术性质（logic、hardware、ui）；对于可工作的功能块，group 是十个功能分组之一，而视觉类 ui.* 单独标为“仅用于海报”；human（problem、how、tip）是显示在提示中的日常语言说明；inputs 和 outputs 是带类型的引脚，类型有 bool、integer、float/real、string；parameters 是带类型、范围、步长和默认值的设置。codegen 块是通往生成器的桥梁：class 是固件中的类名，snippet 是模板路径，method 说明如何调用输入或输出，default 是引脚未连接时使用的值；init 和 update 是初始化和循环函数；libraries 列出需要的库。类名、方法名和模板名必须与代码中实际存在的内容一致。",
      "tpl 示例：TON 定时器。下面是真实模板 blocks/ton.cpp.tpl 的节选：",
      "class Ton {",

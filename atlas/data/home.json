@@ -11,16 +11,16 @@
    "en": "SiaPLC-Atlas: FBD passports, HMI widgets, examples and manual.",
    "zh": "SiaPLC-Atlas：FBD 护照、HMI 组件、示例和手册。"
   },
-  "built_at": "2026-12-25T07:44:39+10:00",
+  "built_at": "2026-12-27T08:00:03+10:00",
   "updated_at": "",
   "source_path": "showcase/program.ru.json",
   "source_program": "SiaPLC-Atlas",
-  "source_version": "0.1.65",
+  "source_version": "0.1.74",
   "source_exists": true,
   "freshness": "snapshot",
   "blocks_total": 198,
-  "blocks_functional": 188,
-  "blocks_visual": 10
+  "blocks_functional": 182,
+  "blocks_visual": 16
  },
  "kind": "home",
  "intro": {
@@ -79,7 +79,7 @@
     "en": "Cards from live FBD passports: ports, parameters, template and usage examples.",
     "zh": "来自实时 FBD 护照的卡片：端口、参数、模板与应用示例。"
    },
-   "count": 188
+   "count": 182
   },
   {
    "section": "visual",
@@ -93,7 +93,7 @@
     "en": "Decorative blocks for a hardware poster or illustrative scheme. No logic, no hardware control, no generated code.",
     "zh": "用于设备海报或示意图的装饰模块。不含逻辑、不控制硬件、不生成代码。"
    },
-   "count": 10
+   "count": 16
   },
   {
    "section": "widgets",
@@ -234,7 +234,7 @@
  "showcase": {
   "schema": "sia.showcase/1",
   "source_program": "SiaPLC-Atlas",
-  "source_version": "0.1.65",
+  "source_version": "0.1.74",
   "source_path": "showcase",
   "source_exists": true,
   "source_files": 3,

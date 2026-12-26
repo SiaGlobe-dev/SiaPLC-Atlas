@@ -12,7 +12,8 @@
 
 - паспорта блоков — `RELEASE\SiaPLC-FBD-Mini\Standards\Passports` (все действительные JSON; перечень определяется паспортами, не старой палитрой);
 - переводы — `Standards\i18n`; отсутствие перевода не скрывает карточку: текст откатывается на русский, на карточке стоит `перевод: RU`;
-- шаблоны — `RELEASE\SiaPLC-FBD-Mini\Codegen\Templates`; для каждого паспорта фиксируется фактический вердикт резолвера: `available`, `overridden` (`USER-STANDART`) , `missing` или `not_required`;
+- паспорта читаются рекурсивно из разделённых папок `Standards\Passports` (`standard\hardware`, `standard\logic`, `hmi`, `user`, `Visual`); контур «Визуал» определяется папкой `Visual` целиком (16 паспортов: 10 `ui.*` и 6 пассивных `power.*`/`level.*`/`safety.*`/`storage.*`), а не только полем `kind`; в каждом элементе Atlas хранит `passport` как путь относительно `Standards\Passports`;
+- шаблоны — `RELEASE\SiaPLC-FBD-Mini\Codegen\Templates`, для пользовательских — `USER-STANDARD`; для каждого паспорта фиксируется фактический вердикт резолвера: `available`, `overridden` (`USER-STANDARD`) , `missing` или `not_required`;
 - виджеты — `RELEASE\SiaPLC-HMI-Mini\Standards\widgets` (все `widget.json`; текст пока русский); картинка виджета — только канонический `preview.png` рядом с его `widget.json`;
 - картинки блоков — только канонические `RELEASE\SiaPLC-FBD-Mini\assets\fbd-mini\widgets\gallery.json` + указанные в нём PNG (один id — один файл); Атлас делает производный кэш с SHA-256 и версией в URL;
 - руководство — собственный многоязычный источник Атласа `content\help.json` о связке двух

@@ -11,7 +11,7 @@
    "en": "Single navigation across the atlas.",
    "zh": "图集统一导航。"
   },
-  "built_at": "2026-12-25T07:44:39+10:00",
+  "built_at": "2026-12-27T08:00:03+10:00",
   "freshness": "snapshot"
  },
  "kind": "sections",
@@ -64,7 +64,7 @@
   {
    "id": "blocks",
    "path": "/blocks",
-   "count": 188,
+   "count": 182,
    "title": {
     "ru": "Блоки",
     "en": "Blocks",
@@ -79,7 +79,7 @@
   {
    "id": "visual",
    "path": "/visual",
-   "count": 10,
+   "count": 16,
    "title": {
     "ru": "Визуал",
     "en": "Visual",

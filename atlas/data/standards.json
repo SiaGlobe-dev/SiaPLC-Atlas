@@ -11,14 +11,14 @@
    "en": "The live FBD and HMI catalogue contents. These are standard files, not Atlas copies.",
    "zh": "FBD 与 HMI 实时目录的组成，是标准文件而不是图集副本。"
   },
-  "built_at": "2026-12-25T07:44:39+10:00",
+  "built_at": "2026-12-27T08:00:03+10:00",
   "updated_at": "",
   "source_path": "SiaPLC-FBD-Mini/Standards + SiaPLC-HMI-Mini/Standards",
   "source_program": "SiaPLC-FBD-Mini",
-  "source_version": "0.5.486",
+  "source_version": "0.5.500",
   "source_exists": true,
   "freshness": "snapshot",
-  "version": "FBD 0.5.486 · HMI 0.1.97",
+  "version": "FBD 0.5.500 · HMI 0.1.101",
   "count": 678
  },
  "kind": "standards",

@@ -33,7 +33,8 @@ HMI = os.path.join(CORE, "SiaPLC-HMI-Mini")
 PASSPORTS = os.path.join(FBD, "Standards", "Passports")
 I18N_DIR = os.path.join(FBD, "Standards", "i18n")
 TEMPLATES = os.path.join(FBD, "Codegen", "Templates")
-USER_STANDART = os.path.join(FBD, "USER-STANDART")
+# Пользовательские шаблоны рядом с FBD Mini.
+USER_STANDARD = os.path.join(FBD, "USER-STANDARD")
 WIDGETS = os.path.join(HMI, "Standards", "widgets")
 FBD_GALLERY = os.path.join(FBD, "assets", "fbd-mini", "widgets", "gallery.json")
 FBD_PICTURES = os.path.dirname(FBD_GALLERY)
@@ -266,16 +267,17 @@ def read_passports():
 
 
 def resolve_template(snippet):
-    """Повторяет порядок UserStandart.FindTemplate: пользовательский шаблон главнее."""
+    """Повторяет порядок UserStandard.FindTemplate: новый пользовательский слой главнее."""
     if not snippet or not str(snippet).strip():
         return {"status": "not_required", "label": "генерация не предусмотрена"}
     rel_snippet = str(snippet).strip().replace("\\", "/").lstrip("/")
     if ".." in rel_snippet.split("/"):
         return {"status": "missing", "label": "недопустимый путь шаблона", "snippet": str(snippet)}
+    candidates = []
     candidates = [
-        (os.path.join(USER_STANDART, "Templates", rel_snippet), "overridden", "USER-STANDART/Templates"),
-        (os.path.join(USER_STANDART, rel_snippet), "overridden", "USER-STANDART"),
-        (os.path.join(USER_STANDART, "Codegen", "Templates", rel_snippet), "overridden", "USER-STANDART/Codegen/Templates"),
+        (os.path.join(USER_STANDARD, "Templates", rel_snippet), "overridden", "USER-STANDARD/Templates"),
+        (os.path.join(USER_STANDARD, rel_snippet), "overridden", "USER-STANDARD"),
+        (os.path.join(USER_STANDARD, "Codegen", "Templates", rel_snippet), "overridden", "USER-STANDARD/Codegen/Templates"),
         (os.path.join(FBD, "Codegen", "Templates", rel_snippet), "available", "Codegen/Templates"),
     ]
     for path, status, layer in candidates:
@@ -421,6 +423,10 @@ def build_blocks():
     missing_images = []
     for bid in sorted(passports):
         path, doc = passports[bid]
+        passport_rel = rel(path, PASSPORTS)
+        # Контур «Визуал» задаёт папка Standards\Passports\Visual, а не kind:
+        # там лежат и ui.*, и пассивные hardware-паспорта power.*/level.*/safety.*/storage.*.
+        visual_only = passport_rel.startswith("Visual/")
         human = doc.get("human") or {}
         missing = set()
         codegen = doc.get("codegen") if isinstance(doc.get("codegen"), dict) else {}
@@ -446,9 +452,9 @@ def build_blocks():
             "version": doc.get("version", ""),
             "category": doc.get("category", ""),
             "kind": doc.get("kind", ""),
-            "group": doc.get("group", "") if doc.get("kind") != "ui" else "",
-            "visual_only": doc.get("kind") == "ui",
-            "block_role": "visual" if doc.get("kind") == "ui" else "functional",
+            "group": "" if visual_only else doc.get("group", ""),
+            "visual_only": visual_only,
+            "block_role": "visual" if visual_only else "functional",
             "deprecated": bool(doc.get("deprecated")),
             "replaced_by": doc.get("replacedBy") or [],
             "widget": doc.get("widget", ""),
@@ -457,7 +463,7 @@ def build_blocks():
                         for key in ("class", "snippet", "init", "update", "constructor", "libraries")},
             "template": tpl,
             **block_image(bid),
-            "passport": rel(path, PASSPORTS),
+            "passport": passport_rel,
             "source_path": rel(path, FBD),
             "source_exists": True,
             "source_sha256": sha256_of(path),
@@ -511,7 +517,7 @@ def build_blocks():
             "blocks_visual": len(visual_items),
             "source_count": len(passports),
             "groups_count": len(result_groups),
-            "group_source": "passport.group (явная функциональная роль, утверждённая 20.12.2026)",
+            "group_source": "папка Standards/Passports/Visual задаёт визуальные; passport.group — функциональная роль утверждённых рабочих блоков (20.12.2026)",
             "passports_without_template": len(no_template),
             "passports_template_missing": len(missing_template),
             "passports_translation_fallback": missing_language_count,
