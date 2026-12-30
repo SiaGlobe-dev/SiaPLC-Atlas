@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import sys
 from collections import defaultdict
 from datetime import datetime
@@ -28,6 +29,7 @@ SHOWCASE = os.path.join(PROJECT, "showcase")
 
 PROJECTS = os.path.dirname(os.path.dirname(PROJECT))
 CORE = os.path.join(PROJECTS, "core")
+SIA_GLOBE_DB = os.path.join(PROJECTS, "SYSTEM", "DB", "sia_globe_core.db")
 FBD = os.path.join(CORE, "SiaPLC-FBD-Mini")
 HMI = os.path.join(CORE, "SiaPLC-HMI-Mini")
 PASSPORTS = os.path.join(FBD, "Standards", "Passports")
@@ -98,6 +100,68 @@ def inspect_png(path):
 
 def rel(path, root):
     return os.path.relpath(path, root).replace("\\", "/")
+
+
+def master_text(sql, params=()):
+    """Read-only запрос к мастер-БД: стандарты и школьные заметки — её данные."""
+    if not os.path.isfile(SIA_GLOBE_DB):
+        problem("мастер-БД не найдена: " + SIA_GLOBE_DB, warning=True)
+        return None
+    conn = None
+    try:
+        conn = sqlite3.connect("file:" + SIA_GLOBE_DB.replace("\\", "/") + "?mode=ro", uri=True, timeout=10)
+        row = conn.execute(sql, params).fetchone()
+        return row[0] if row else None
+    except (sqlite3.Error, OSError) as error:
+        problem("мастер-БД: " + str(error), warning=True)
+        return None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def load_school_links():
+    """Связи FBD-блока со школьными занятиями и заметками «простыми словами»."""
+    lessons = defaultdict(list)
+    notes = defaultdict(list)
+    raw = master_text("SELECT content FROM pages WHERE path=?", ("education",))
+    if not raw:
+        return {"lessons": {}, "notes": {}}
+    try:
+        doc = json.loads(raw)
+    except (TypeError, ValueError) as error:
+        problem("школьные занятия: битый pages.education: " + str(error), warning=True)
+        return {"lessons": {}, "notes": {}}
+    for course in doc.get("blocks") or []:
+        base = str(course.get("href") or "/school").rstrip("/")
+        for index, lesson in enumerate(course.get("lessons") or []):
+            number = str(lesson.get("number") or ("%02d" % (index + 1)))
+            url = base + "/" + number
+            entry = {
+                "url": url,
+                "number": number,
+                "title": str(lesson.get("title") or ""),
+                "course": str(course.get("name") or ""),
+            }
+            for bid in lesson.get("blocks") or []:
+                bid = str(bid or "")
+                if bid and not any(x["url"] == url for x in lessons[bid]):
+                    lessons[bid].append(entry)
+            for note in lesson.get("block_notes") or []:
+                bid = str(note.get("id") or "")
+                if not bid:
+                    continue
+                copy = {key: note[key] for key in
+                        ("id", "eyebrow", "title", "lead", "atlas_lead", "note", "terms", "smallprint", "name", "source", "version")
+                        if key in note}
+                copy.update({
+                    "lesson_url": url,
+                    "lesson_number": number,
+                    "lesson_title": entry["title"],
+                    "lesson_course": entry["course"],
+                })
+                notes[bid].append(copy)
+    return {"lessons": dict(lessons), "notes": dict(notes)}
 
 
 def t(ru, en="", zh=""):
@@ -290,17 +354,25 @@ def resolve_template(snippet):
 
 def ports(value, with_title=False):
     out = []
+    def add(pid, field):
+        item = {"id": pid, "type": field.get("type", "") or field.get("kind", "")}
+        if with_title:
+            item["title"] = field.get("title", "")
+        # Новые человеческие подписи и объяснения из мастер-паспорта. Пока они русские;
+        # для en/zh запись попадёт в список неполного перевода, а не выдаст себя за перевод.
+        for key in ("label", "description"):
+            text = field.get(key)
+            if isinstance(text, str) and text.strip():
+                item[key] = text.strip()
+        out.append(item)
     if isinstance(value, dict):
         for key, field in value.items():
-            if not isinstance(field, dict):
-                continue
-            out.append({"id": str(key), "type": field.get("type", ""), "title": field.get("title", "") if with_title else ""})
+            if isinstance(field, dict):
+                add(str(key), field)
     elif isinstance(value, list):
         for port in value:
-            if not isinstance(port, dict):
-                continue
-            out.append({"id": port.get("id", ""), "type": port.get("type", "") or port.get("kind", ""),
-                        "title": port.get("title", "") if with_title else ""})
+            if isinstance(port, dict):
+                add(str(port.get("id", "")), port)
     return out
 
 
@@ -313,6 +385,10 @@ def parameters(doc, missing):
             "name": name, "type": param.get("type", ""), "default": param.get("default", ""),
             "title": param_texts(title_ru, title_ru, missing),
         }
+        for key in ("shortTitle", "description"):
+            text = param.get(key)
+            if isinstance(text, str) and text.strip():
+                item[key] = text.strip()
         for key in ("min", "max", "step", "options", "unit"):
             if key in param:
                 item[key] = param[key]
@@ -350,6 +426,7 @@ GROUP_INDEX = {slug: i for i, (slug, *_rest) in enumerate(GROUPS)}
 
 def build_blocks():
     passports, raw_files = read_passports()
+    school = load_school_links()
     gallery_by_id = {}
     gallery_generated = ""
     if os.path.isfile(FBD_GALLERY):
@@ -436,8 +513,14 @@ def build_blocks():
         elif tpl["status"] == "missing":
             missing_template.append(bid)
             problem(f"FBD: нет шаблона для {bid}: {tpl.get('path', '')}")
-        inputs = ports(doc.get("inputs")) or ports(codegen.get("inputs"))
-        outputs = ports(doc.get("outputs")) or ports(codegen.get("outputs"))
+        inputs = ports(doc.get("inputs"), with_title=True) or ports(codegen.get("inputs"), with_title=True)
+        outputs = ports(doc.get("outputs"), with_title=True) or ports(codegen.get("outputs"), with_title=True)
+        params = parameters(doc, missing)
+        if any(("label" in p or "description" in p) for p in inputs + outputs) or \
+                any(("shortTitle" in p or "description" in p) for p in params):
+            # Эти новые поля есть только на русском — весь паспорт честно помечаем как
+            # доступный для en/zh с откатом на русский, а не «перевод: полный».
+            missing.update(OTHER_LANGS)
         item = {
             "id": bid,
             "name": texts(bid, "name", doc.get("name") or bid, missing),
@@ -448,7 +531,7 @@ def build_blocks():
             "inputs": inputs,
             "outputs": outputs,
             "terminals": doc.get("terminals") or [],
-            "parameters": parameters(doc, missing),
+            "parameters": params,
             "version": doc.get("version", ""),
             "category": doc.get("category", ""),
             "kind": doc.get("kind", ""),
@@ -459,6 +542,8 @@ def build_blocks():
             "replaced_by": doc.get("replacedBy") or [],
             "widget": doc.get("widget", ""),
             "binding": doc.get("binding") or {},
+            "school_notes": school["notes"].get(bid, []),
+            "school_lessons": school["lessons"].get(bid, []),
             "codegen": {key: codegen.get(key, "" if key not in ("libraries",) else [])
                         for key in ("class", "snippet", "init", "update", "constructor", "libraries")},
             "template": tpl,
@@ -763,6 +848,45 @@ def count_files(folder, exts=None):
     return total
 
 
+def load_topic_standards():
+    """Два действующих прикладных стандарта из мастер-БД для раздела «Стандарты»."""
+    out = []
+    for meta_key, url, topic_id in (
+        ("standard_fbd_blocks", "/fbd-blocks-standard", "fbd"),
+        ("standard_widgets", "/widgets-standard", "widgets"),
+    ):
+        raw = master_text("SELECT value FROM meta WHERE key=?", (meta_key,))
+        if not raw:
+            continue
+        try:
+            doc = json.loads(raw)
+        except (TypeError, ValueError) as error:
+            problem("стандарт " + meta_key + ": битый JSON в мастер-БД: " + str(error), warning=True)
+            continue
+        items = doc.get("items") or []
+        if not items or not isinstance(items[0], dict):
+            problem("стандарт " + meta_key + ": нет items[0]", warning=True)
+            continue
+        item = items[0]
+        parts = [{"title": str(part.get("title") or ""), "sections": len(part.get("sections") or [])}
+                 for part in (item.get("parts") or []) if isinstance(part, dict)]
+        out.append({
+            "id": topic_id,
+            "code": str(item.get("code") or doc.get("code") or ""),
+            "schema": str(doc.get("schema") or ""),
+            "title": str(item.get("title") or doc.get("title") or ""),
+            "summary": str(item.get("summary") or ""),
+            "intro": str(doc.get("intro") or ""),
+            "status": str(item.get("status") or doc.get("status") or ""),
+            "updated": str(item.get("updated") or doc.get("updated") or ""),
+            "url": url,
+            "parts": parts,
+            "sections_count": sum(part["sections"] for part in parts),
+            "source": "meta." + meta_key,
+        })
+    return out
+
+
 def build_standards():
     parts_spec = [
         ("passports", "Паспорта", os.path.relpath(PASSPORTS, FBD), "Что делает блок: порты, параметры, кодогенерация."),
@@ -791,6 +915,7 @@ def build_standards():
             "count": total,
         },
         "kind": "standards",
+        "topics": load_topic_standards(),
         "numbered": {"items": []},
         "parts": parts,
     }

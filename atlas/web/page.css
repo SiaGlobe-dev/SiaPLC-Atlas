@@ -586,6 +586,52 @@ h1 { margin: 0 0 8px; font-size: calc(var(--fs) * 1.6); letter-spacing: -.5px; l
 .std-icon h4 { margin: 0 0 3px; color: var(--ink); font-size: calc(var(--fs) * .68); }
 .std-icon p { margin: 0; color: var(--muted); font-size: calc(var(--fs) * .6); }
 
+/* Действующие стандарты FBD-блоков и HMI-виджетов — из мастер-БД. */
+.topic-standards { margin: 20px 0 28px; }
+.topic-standards > h2 { margin: 0 0 8px; font-size: calc(var(--fs) * 1.05); }
+.topic-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }
+.topic-card { padding: 18px 20px; border: 2px solid var(--blue); border-radius: 16px; background: var(--surface); }
+.topic-code { margin: 0 0 6px; color: var(--blue); font-size: calc(var(--fs) * .62); font-weight: 800; letter-spacing: .05em; }
+.topic-card h3 { margin: 0 0 8px; font-size: calc(var(--fs) * 1.05); line-height: 1.25; }
+.topic-intro { margin: 0 0 10px; font-size: calc(var(--fs) * .72); line-height: 1.5; }
+.topic-parts { margin: 0 0 12px; color: var(--muted); font-size: calc(var(--fs) * .64); line-height: 1.5; }
+.topic-open { margin: 0; font-size: calc(var(--fs) * .72); }
+.topic-open a, .topic-link a, .school-lessons a, .lesson-ready a { color: var(--blue); font-weight: 700; text-decoration: none; }
+.topic-open a:hover, .topic-link a:hover, .school-lessons a:hover, .lesson-ready a:hover { text-decoration: underline; }
+.topic-link { margin: 6px 0 14px; font-size: calc(var(--fs) * .72); }
+
+/* Школьная карточка блока: учитель показывает Атлас на большом экране. */
+.lesson-ready { margin: 0 0 18px; padding: 20px 24px; border: 2px solid var(--blue); border-radius: 18px; background: var(--surface); }
+.lesson-ready-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .8fr); gap: 22px; align-items: center; }
+.lesson-ready-text, .lesson-ready-image { min-width: 0; }
+.lesson-ready-image .block-figure { margin: 0; background: var(--surface); }
+.lesson-eyebrow { margin: 0 0 6px; color: var(--blue); font-size: calc(var(--fs) * .65); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.lesson-ready h2 { margin: 0 0 10px; font-size: calc(var(--fs) * 1.18); line-height: 1.25; }
+.lesson-lead { margin: 0 0 12px; max-width: 98ch; font-size: calc(var(--fs) * .86); line-height: 1.55; }
+.lesson-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin: 14px 0; }
+.lesson-term { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.lesson-term dt { margin: 0; font-size: calc(var(--fs) * .78); }
+.lesson-term dt code { margin-left: 4px; color: var(--muted); }
+.lesson-term dd { margin: 4px 0 0; font-size: calc(var(--fs) * .68); line-height: 1.45; }
+.lesson-note { margin: 10px 0; font-size: calc(var(--fs) * .72); line-height: 1.5; }
+.lesson-full { margin: 12px 0 0; font-size: calc(var(--fs) * .72); }
+.lesson-smallprint, .school-lessons { margin: 10px 0 0; font-size: calc(var(--fs) * .68); }
+.lesson-smallprint > summary, .school-lessons > summary { cursor: pointer; color: var(--blue); font-weight: 700; }
+.lesson-smallprint ul, .school-lessons ul { margin: 8px 0 0; padding-left: 22px; }
+.lesson-smallprint li, .school-lessons li { margin: 4px 0; line-height: 1.45; }
+.school-lessons { margin: 0 0 18px; }
+.port-id, .param-code { font-weight: 400; }
+.port-explain, .param-explain { margin-top: 5px; color: var(--muted); font-size: calc(var(--fs) * .62); line-height: 1.45; }
+.params-table { table-layout: fixed; min-width: 760px; }
+.params-table th:nth-child(1), .params-table td:nth-child(1) { width: 50%; }
+.params-table th:nth-child(2), .params-table td:nth-child(2) { width: 13%; }
+.params-table th:nth-child(3), .params-table td:nth-child(3) { width: 16%; }
+.params-table th:nth-child(4), .params-table td:nth-child(4) { width: 21%; }
+.params-table td:nth-child(2), .params-table th { white-space: nowrap; }
+@media (max-width: 1100px) {
+  .lesson-ready-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 980px) {
   .layout { grid-template-columns: 1fr; }
   .side { position: static; max-height: none; flex-direction: row; overflow-x: auto; }

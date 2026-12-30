@@ -1,9 +1,9 @@
 {
  "schema": "siaplc/atlas/examples-text/1",
  "description": "Тексты опубликованных примеров SiaPLC-Atlas для анализа. Без изображений, скриншотов и медиа-URL.",
- "built_at": "2026-12-27T08:00:03+10:00",
+ "built_at": "2026-12-29T11:37:18+10:00",
  "source_program": "SiaPLC-Atlas",
- "source_version": "0.1.74",
+ "source_version": "0.1.79",
  "count": 176,
  "difficulties": {
   "basic": 54,

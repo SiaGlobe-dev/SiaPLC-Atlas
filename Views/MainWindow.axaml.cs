@@ -2,25 +2,38 @@
 using System;
 using System.Net.NetworkInformation;
 using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
+using SiaGlobe.UI.Kit;
+using SiaGlobe.UI.Kit.Controls;
+using SiaGlobe.UI.Kit.Theming;
+using SiaGlobe.UI.Kit.Windows;
 using SiaPLC.FbdMini.Controls;
 using SiaPLC.FbdMini.Services;
-using SiaPLC.FbdMini.Views;
 using SiaPLCAtlas.Services;
 using SiaPLCAtlas.ViewModels;
 
 namespace SiaPLCAtlas.Views;
 
 /// <summary>
-/// Главное окно Atlas на общей оболочке HMI/FBD: ChromeWindow, темы из themes/*.json,
-/// WebView2Panel с DPI-корректными physical bounds, полный кит настроек и 3 языка.
+/// Главное окно Atlas на SiaGlobe.UI.Kit: оболочка, шапка, темы, настройки и подвал
+/// создаются ядром по ui.manifest.json. Прикладное тело — WebView2Panel и строка сети.
 /// </summary>
-public partial class MainWindow : ChromeWindow
+public sealed class MainWindow : SiaShellWindow
 {
-    private readonly string _root = AppContext.BaseDirectory;
     private readonly MainViewModel _vm;
+    private readonly SiaPrivacyToggle _privacyToggle;
+    private readonly WebView2Panel _webHost;
+    private readonly TextBlock _lanLabel;
+    private readonly TextBlock _lanUrlText;
+    private readonly TextBlock _lanStatusText;
+    private readonly TextBlock _statusCenterText;
     private readonly DispatcherTimer _networkTimer;
-    private string _pageLanguage = "";
+    private string _lastTheme;
+    private string _lastLanguage;
 
     private static string ShotArg(string query, string name)
     {
@@ -37,7 +50,7 @@ public partial class MainWindow : ChromeWindow
     /// <summary>
     /// GET /api/showcase-shot?out=...png|webp&amp;format=png|webp&amp;theme=luma-1&amp;privacy=1
     /// Полный кадр Atlas: нативное окно и WebView2 через PrintWindow строго по клиентскому контуру.
-    /// Privacy скрывает LAN-адрес в подвале. После кадра тема и подписи возвращаются.
+    /// Privacy скрывает LAN-адрес в строке сети. После кадра подписи возвращаются.
     /// </summary>
     public string ShowcaseShot(string query)
     {
@@ -51,7 +64,7 @@ public partial class MainWindow : ChromeWindow
             return JsonSerializer.Serialize(new { ok = false, error = "формат только png или webp" });
         var quality = int.TryParse(ShotArg(query, "quality"), out var q) ? Math.Clamp(q, 1, 100) : 100;
         var privacy = ShotArg(query, "privacy") != "0";
-        var shotTheme = ThemeManager.Current.Id;
+        var shotTheme = Runtime.State.ThemeId;
         string? saved = null;
         var error = "";
         var oldLabel = ""; var oldUrl = ""; var oldStatus = "";
@@ -61,10 +74,10 @@ public partial class MainWindow : ChromeWindow
             {
                 Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    oldLabel = LanLabel.Text ?? ""; oldUrl = LanUrlText.Text ?? ""; oldStatus = LanStatusText.Text ?? "";
-                    LanLabel.Text = "Сеть";
-                    LanUrlText.Text = "адрес скрыт";
-                    LanStatusText.Text = "";
+                    oldLabel = _lanLabel.Text ?? ""; oldUrl = _lanUrlText.Text ?? ""; oldStatus = _lanStatusText.Text ?? "";
+                    _lanLabel.Text = Runtime.Host.GetText("network.lan");
+                    _lanUrlText.Text = Runtime.Host.GetText("network.hidden");
+                    _lanStatusText.Text = "";
                 }).GetAwaiter().GetResult();
                 Thread.Sleep(180);
             }
@@ -93,7 +106,7 @@ public partial class MainWindow : ChromeWindow
             try
             {
                 if (privacy)
-                    Dispatcher.UIThread.InvokeAsync(() => { LanLabel.Text = oldLabel; LanUrlText.Text = oldUrl; LanStatusText.Text = oldStatus; }).GetAwaiter().GetResult();
+                    Dispatcher.UIThread.InvokeAsync(() => { _lanLabel.Text = oldLabel; _lanUrlText.Text = oldUrl; _lanStatusText.Text = oldStatus; }).GetAwaiter().GetResult();
             }
             catch (Exception ex) { FileLogger.Write("showcase: восстановление вида — " + ex.Message); }
         }
@@ -105,29 +118,57 @@ public partial class MainWindow : ChromeWindow
         });
     }
 
-    public MainWindow(MainViewModel vm)
+    public MainWindow(SiaUiRuntime runtime, MainViewModel vm) : base(runtime)
     {
         _vm = vm;
-        InitializeComponent();
-        // directive_main_form_no_rounding: главная форма — строго прямоугольная,
-        // с акцентной рамкой; скругления остаются только у внутренних карточек.
-        SquareWindowFrame = true;
-        _pageLanguage = Loc.Language;
-        ChromeOptions.Title = AppInfo.Name;
-        ChromeOptions.PanelHeight = 46;
-        WebHost.ZoomFactor = Math.Clamp(UiSettingsStore.Current.Zoom, 0.5, 2.5);
-        WebHost.Source = vm.LocalUrl;
-        WebHost.Ready += (_, _) => FileLogger.Write("WebView2: страница готова " + WebHost.Address);
-        WebHost.Failed += (_, message) =>
+        ConfigureShellBaseSize(1500, 950, 1000, 650);
+        _privacyToggle = new SiaPrivacyToggle(runtime);
+        SetHeaderRight(_privacyToggle);
+
+        var body = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
+        _webHost = new WebView2Panel { UserDataName = "Atlas" };
+        Grid.SetRow(_webHost, 0);
+        body.Children.Add(_webHost);
+
+        _lanLabel = Track(new TextBlock { VerticalAlignment = VerticalAlignment.Center });
+        _lanLabel.Themed(TextBlock.ForegroundProperty, "FlMutedBrush");
+        _lanUrlText = Track(new TextBlock { FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        _lanUrlText.Themed(TextBlock.ForegroundProperty, "FlAccentBrush");
+        _lanStatusText = Track(new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 360 });
+        _lanStatusText.Themed(TextBlock.ForegroundProperty, "FlMutedBrush");
+        _statusCenterText = Track(new TextBlock { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        _statusCenterText.Themed(TextBlock.ForegroundProperty, "FlTextBrush");
+
+        var left = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
+        left.Children.Add(_lanLabel);
+        left.Children.Add(_lanUrlText);
+        left.Children.Add(_lanStatusText);
+        var statusGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*"), Margin = new Thickness(12, 0) };
+        Grid.SetColumn(left, 0);
+        Grid.SetColumn(_statusCenterText, 1);
+        statusGrid.Children.Add(left);
+        statusGrid.Children.Add(_statusCenterText);
+        var statusBar = new Border
+        {
+            MinHeight = 38, Padding = new Thickness(0, 4), BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = statusGrid,
+        }.Themed(Border.BackgroundProperty, "FlPanelAltBrush").Themed(Border.BorderBrushProperty, "FlLineBrush");
+        Grid.SetRow(statusBar, 1);
+        body.Children.Add(statusBar);
+        Body = body;
+
+        _lastTheme = runtime.State.ThemeId;
+        _lastLanguage = runtime.State.Language;
+        _webHost.ZoomFactor = runtime.State.ZoomScale;
+        _webHost.Source = vm.LocalUrl;
+        _webHost.Ready += (_, _) => FileLogger.Write("WebView2: страница готова " + _webHost.Address);
+        _webHost.Failed += (_, message) =>
         {
             FileLogger.Write("WebView2: " + message);
-            StatusCenterText.Text = message;
+            _statusCenterText.Text = message;
         };
-        WebHost.WebMessage += OnWebMessage;
+        _webHost.WebMessage += OnWebMessage;
 
-        Loc.Changed += OnLocChanged;
-        ThemeManager.Changed += OnThemeChanged;
-        UiSettingsStore.Changed += OnUiChanged;
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
         NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;
 
@@ -138,9 +179,7 @@ public partial class MainWindow : ChromeWindow
         Closed += (_, _) =>
         {
             _networkTimer.Stop();
-            Loc.Changed -= OnLocChanged;
-            ThemeManager.Changed -= OnThemeChanged;
-            UiSettingsStore.Changed -= OnUiChanged;
+            _privacyToggle.Dispose();
             NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
             NetworkChange.NetworkAvailabilityChanged -= OnNetworkChanged;
         };
@@ -148,70 +187,21 @@ public partial class MainWindow : ChromeWindow
         UpdateNativeText();
     }
 
-    public void OpenSettings(string _) => ShowSettings();
+    /// <summary>Регистрирует текстовый элемент в трекере ролей шрифта Kit.</summary>
+    private TextBlock Track(TextBlock block)
+    {
+        Fonts.Add(block, 16);
+        return block;
+    }
+
+    public void OpenSettings(string _ = "") => ShowSettings();
 
     public void RefreshNetworkStatus() => RefreshNetwork();
 
-    private void ShowSettings()
-    {
-        try
-        {
-            var context = new SettingsContext
-            {
-                ProgramId = AppConfig.ProgramId,
-                ProgramName = AppConfig.ProgramName,
-                Version = AppConfig.Version,
-                Mode = AppInfo.Build,
-                ProgramDir = _root
-            };
-            context.GeneralRows.Add((Tr("Режим сборки"), AppInfo.Build));
-            context.GeneralRows.Add((Tr("Тема"), ThemeManager.Current.DisplayName));
-            context.GeneralRows.Add((Tr("Панель окна"), "ChromeWindow · 46 px"));
-            // Язык в общей форме настроек применяется через этот callback.
-            SettingsWindow.ShowSettings(this, context, code => Loc.SetLanguage(_root, code));
-        }
-        catch (Exception error)
-        {
-            FileLogger.Write("настройки: " + error.Message);
-        }
-    }
-
-    private static string Tr(string key)
-    {
-        switch (key)
-        {
-            case "атлас блоков и справка":
-                return Loc.Language == "en" ? "block atlas and reference" : Loc.Language == "zh" ? "模块图集与参考手册" : "атлас блоков и справка";
-            case "Настройки": return Loc.Language == "en" ? "Settings" : Loc.Language == "zh" ? "设置" : "Настройки";
-            case "Локальная сеть": return Loc.Language == "en" ? "LAN" : Loc.Language == "zh" ? "局域网" : "Локальная сеть";
-            case "доступно в LAN": return Loc.Language == "en" ? "available in LAN" : Loc.Language == "zh" ? "局域网可用" : "доступно в LAN";
-            case "LAN-адрес не найден — только этот ПК": return Loc.Language == "en" ? "no LAN address — this PC only" : Loc.Language == "zh" ? "未找到局域网地址 — 仅本机" : "LAN-адрес не найден — только этот ПК";
-            case "сервер только на этом ПК": return Loc.Language == "en" ? "server on this PC only" : Loc.Language == "zh" ? "服务仅在本机" : "сервер только на этом ПК";
-            case "Режим сборки": return Loc.Language == "en" ? "Build mode" : Loc.Language == "zh" ? "构建模式" : "Режим сборки";
-            case "Тема": return Loc.Language == "en" ? "Theme" : Loc.Language == "zh" ? "主题" : "Тема";
-            case "Панель окна": return Loc.Language == "en" ? "Window chrome" : Loc.Language == "zh" ? "窗口栏" : "Панель окна";
-            default: return Loc.T(key);
-        }
-    }
-
     private void UpdateNativeText()
     {
-        ChromeOptions.Title = AppInfo.Name;
-        ChromeOptions.Subtitle = Tr("атлас блоков и справка");
-        ChromeOptions.SetButtons(new ChromeButton
-        {
-            Glyph = "\uE713",
-            Tip = Tr("Настройки"),
-            Click = ShowSettings
-        });
-        BuildChrome();
-        LanLabel.Text = Tr("Локальная сеть");
-        StatusCenterText.Text = Loc.Language == "en"
-            ? $"{_vm.AtlasBlocks} blocks · {_vm.AtlasWidgets} widgets · snapshot {_vm.AtlasBuiltAt}"
-            : Loc.Language == "zh"
-                ? $"{_vm.AtlasBlocks} 个模块 · {_vm.AtlasWidgets} 个组件 · 快照 {_vm.AtlasBuiltAt}"
-                : $"{_vm.AtlasBlocks} блоков · {_vm.AtlasWidgets} виджетов · снимок {_vm.AtlasBuiltAt}";
-        VersionText.Text = "v" + AppInfo.Version + " · " + AppInfo.Build;
+        _statusCenterText.Text = Runtime.Host.FormatText("status.snapshot_fmt",
+            _vm.AtlasBlocks, _vm.AtlasWidgets, _vm.AtlasBuiltAt);
         RefreshNetwork();
     }
 
@@ -219,23 +209,30 @@ public partial class MainWindow : ChromeWindow
     {
         try
         {
+            _lanLabel.Text = Runtime.Host.GetText("network.lan");
+            if (_privacyToggle.IsHidden)
+            {
+                _lanUrlText.Text = Runtime.Host.GetText("network.hidden");
+                _lanStatusText.Text = "";
+                return;
+            }
             var info = NetAddress.Resolve();
             var state = WebServer.State;
             bool lanBound = state.StartsWith("+:", StringComparison.Ordinal);
             if (lanBound && info.IsAvailable)
             {
-                LanUrlText.Text = info.Url(Config.Port);
-                LanStatusText.Text = Tr("доступно в LAN") + " · " + info.InterfaceName;
+                _lanUrlText.Text = info.Url(Config.Port);
+                _lanStatusText.Text = Runtime.Host.GetText("network.available") + " · " + info.InterfaceName;
             }
             else if (!info.IsAvailable)
             {
-                LanUrlText.Text = _vm.LocalUrl;
-                LanStatusText.Text = Tr("LAN-адрес не найден — только этот ПК");
+                _lanUrlText.Text = _vm.LocalUrl;
+                _lanStatusText.Text = Runtime.Host.GetText("network.no_lan");
             }
             else
             {
-                LanUrlText.Text = _vm.LocalUrl;
-                LanStatusText.Text = Tr("сервер только на этом ПК");
+                _lanUrlText.Text = _vm.LocalUrl;
+                _lanStatusText.Text = Runtime.Host.GetText("network.local_only");
             }
         }
         catch (Exception error)
@@ -249,37 +246,23 @@ public partial class MainWindow : ChromeWindow
         Dispatcher.UIThread.Post(RefreshNetwork);
     }
 
-    private void OnThemeChanged()
+    /// <summary>Ядро Kit уже применило тему, язык, шрифт и Zoom; окно догоняет WebView и подписи.</summary>
+    protected override void OnRuntimeChanged()
     {
-        Dispatcher.UIThread.Post(() =>
-        {
-            // Тема пришла из ThemeManager/web/themes: WebView перечитывает страницу с новыми CSS-переменными.
-            WebHost.Reload();
-        });
+        string theme = Runtime.State.ThemeId;
+        string language = Runtime.State.Language;
+        bool themeChanged = !string.Equals(_lastTheme, theme, StringComparison.OrdinalIgnoreCase);
+        bool languageChanged = !string.Equals(_lastLanguage, language, StringComparison.OrdinalIgnoreCase);
+        _lastTheme = theme;
+        _lastLanguage = language;
+
+        base.OnRuntimeChanged();
+        _webHost.ZoomFactor = Runtime.State.ZoomScale;
+        UpdateNativeText();
+        if (themeChanged || languageChanged) _webHost.Reload();
     }
 
-    private void OnUiChanged()
-    {
-        Dispatcher.UIThread.Post(() =>
-        {
-            UiSettingsStore.ApplyToWindow(this, UiSettingsStore.Current);
-            WebHost.ZoomFactor = Math.Clamp(UiSettingsStore.Current.Zoom, 0.5, 2.5);
-            UpdateNativeText();
-        });
-    }
-
-    private void OnLocChanged()
-    {
-        Dispatcher.UIThread.Post(() =>
-        {
-            bool pageNeedsReload = !string.Equals(_pageLanguage, Loc.Language, StringComparison.OrdinalIgnoreCase);
-            if (pageNeedsReload) _pageLanguage = Loc.Language;
-            UpdateNativeText();
-            if (pageNeedsReload) WebHost.Reload();
-        });
-    }
-
-    /// <summary>Переключатель языка на странице также меняет язык нативной оболочки.</summary>
+    /// <summary>Переключатель языка или темы на странице также меняет состояние SiaGlobe.UI.Kit.</summary>
     private void OnWebMessage(object? sender, string json)
     {
         try
@@ -291,12 +274,11 @@ public partial class MainWindow : ChromeWindow
                 if (doc.RootElement.TryGetProperty("theme", out var themeNode))
                 {
                     string? themeId = themeNode.GetString();
-                    if (themeId is not null && ThemeManager.Has(themeId) && !string.Equals(ThemeManager.Current.Id, themeId, StringComparison.OrdinalIgnoreCase))
+                    var theme = SiaThemeRuntime.Find(themeId);
+                    if (theme is not null && Runtime.Descriptor.Themes.Ordered.Contains(theme.Id, StringComparer.Ordinal)
+                        && !string.Equals(Runtime.State.ThemeId, theme.Id, StringComparison.OrdinalIgnoreCase))
                     {
-                        // Общий выбор из web-переключателя: сохранить в config.json и
-                        // применить к нативному окну. OnThemeChanged перезагрузит страницу
-                        // уже с правильным серверным :root-цветом.
-                        Dispatcher.UIThread.Post(() => ThemeManager.Apply(themeId, persist: true));
+                        Dispatcher.UIThread.Post(() => Runtime.SetTheme(theme.Id));
                     }
                 }
                 return;
@@ -304,9 +286,10 @@ public partial class MainWindow : ChromeWindow
             if (type.GetString() != "atlas-language") return;
             if (!doc.RootElement.TryGetProperty("lang", out var langNode)) return;
             string? code = langNode.GetString();
-            if (code is not ("ru" or "en" or "zh") || code == Loc.Language) return;
-            _pageLanguage = code;
-            Loc.SetLanguage(_root, code);
+            if (string.IsNullOrEmpty(code)
+                || !Runtime.Descriptor.Languages.Ordered.Contains(code, StringComparer.Ordinal)
+                || code == Runtime.State.Language) return;
+            Dispatcher.UIThread.Post(() => Runtime.SetLanguage(code));
         }
         catch (Exception error)
         {

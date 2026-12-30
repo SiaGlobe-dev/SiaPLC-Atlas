@@ -11,11 +11,11 @@
    "en": "Curated works by SiaPLC-FBD-Mini users. Scheme and screenshot come from the user's folder; the verification scope is stated explicitly.",
    "zh": "精选的 SiaPLC-FBD-Mini 用户作品。电路图和截图取自用户文件夹，并明确说明验证范围。"
   },
-  "built_at": "2026-12-27T08:00:03+10:00",
-  "updated_at": "2026-12-26T20:06:22+10:00",
+  "built_at": "2026-12-29T11:37:18+10:00",
+  "updated_at": "2026-12-28T22:12:32+10:00",
   "source_path": "SiaPLC-FBD-Mini/Projects",
   "source_program": "SiaPLC-FBD-Mini",
-  "source_version": "0.5.500",
+  "source_version": "0.5.501",
   "source_exists": true,
   "source_files": 26,
   "source_fingerprint": "73ab9b7a3358bfc14a15e23ab1d618e108109bd4608c5dc844cff0d10e56f329",
@@ -382,7 +382,7 @@
    },
    "source_mtime": "2026-12-25T07:15:27+10:00",
    "source_program": "SiaPLC-FBD-Mini",
-   "source_version": "0.5.500",
+   "source_version": "0.5.501",
    "has_settings": true,
    "has_panel": true,
    "verification": {
@@ -621,9 +621,9 @@
     "Projects/SiaPlc-ElenaMe/Демо MAX7219 на обычных FBD/panel.json": "e968c9e7b89edea57a27fa58342244304cb678752cdba33a5bb29734b93b7c06",
     "Projects/SiaPlc-ElenaMe/Демо MAX7219 на обычных FBD/Скриншоты/Демо-MAX7219-на-обычных-FBD-20261223-185217.png": "388b487900133e50e9cd3d4e4085867dcbaaaa9f639b0b93249effec0e0ee628"
    },
-   "source_mtime": "2026-12-26T20:06:22+10:00",
+   "source_mtime": "2026-12-28T09:40:10+10:00",
    "source_program": "SiaPLC-FBD-Mini",
-   "source_version": "0.5.500",
+   "source_version": "0.5.501",
    "has_settings": true,
    "has_panel": true,
    "verification": {
@@ -778,7 +778,7 @@
    },
    "source_mtime": "2026-12-22T01:42:35+10:00",
    "source_program": "SiaPLC-FBD-Mini",
-   "source_version": "0.5.500",
+   "source_version": "0.5.501",
    "has_settings": true,
    "has_panel": false,
    "verification": {
@@ -971,7 +971,7 @@
    },
    "source_mtime": "2026-12-21T01:07:45+10:00",
    "source_program": "SiaPLC-FBD-Mini",
-   "source_version": "0.5.500",
+   "source_version": "0.5.501",
    "has_settings": true,
    "has_panel": true,
    "verification": {
@@ -1210,7 +1210,7 @@
    },
    "source_mtime": "2026-12-21T01:07:47+10:00",
    "source_program": "SiaPLC-FBD-Mini",
-   "source_version": "0.5.500",
+   "source_version": "0.5.501",
    "has_settings": true,
    "has_panel": false,
    "verification": {
@@ -1451,7 +1451,7 @@
    },
    "source_mtime": "2026-12-25T06:19:31+10:00",
    "source_program": "SiaPLC-FBD-Mini",
-   "source_version": "0.5.500",
+   "source_version": "0.5.501",
    "has_settings": true,
    "has_panel": true,
    "verification": {
@@ -1618,9 +1618,9 @@
     "Projects/SiaPlc-Leon/Хлебозавод · линия 2 · температура и давление/panel.json": "ac452390e09d0d169327c84f172bd8329b1c8423a105e13af43a4c3cc193eb44",
     "Projects/SiaPlc-Leon/Хлебозавод · линия 2 · температура и давление/Скриншоты/Хлебозавод-·-линия-2-·-температура-и-давление-20261221-010750.png": "1f4e818409fb706087f4680a2c6d5dd097dce8d16b7299f90ff9211607ed8b3d"
    },
-   "source_mtime": "2026-12-21T01:07:50+10:00",
+   "source_mtime": "2026-12-28T22:12:32+10:00",
    "source_program": "SiaPLC-FBD-Mini",
-   "source_version": "0.5.500",
+   "source_version": "0.5.501",
    "has_settings": true,
    "has_panel": true,
    "verification": {

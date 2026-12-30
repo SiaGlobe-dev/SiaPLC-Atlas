@@ -1,0 +1,11 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-Atlas (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-XML-PROJECT -->
+<Project>
+  <PropertyGroup>
+    <!-- Промежуточные файлы .NET не живут в папке программы: только в SiaSync-Build. -->
+    <AtlasBuildRoot>C:\SiaGlobe-NoArhive\SiaSync-Build\Projects\SiaPLC-Atlas\</AtlasBuildRoot>
+    <BaseIntermediateOutputPath>$(AtlasBuildRoot)obj\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <RestoreOutputPath>$(BaseIntermediateOutputPath)</RestoreOutputPath>
+    <BaseOutputPath>$(AtlasBuildRoot)bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

@@ -125,6 +125,11 @@
     return value[lang] || (lang === DEFAULT_LANG ? (value[DEFAULT_LANG] || "") : "") || "";
   }
 
+  // Ссылка на страницу сайта из Атласа: в прокси — свой корень, в отдельном окне — сайт.
+  function siteHref(path) {
+    return BASE ? path : "https://siaplc.ru" + path;
+  }
+
   function esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -646,9 +651,14 @@
     }
     return '<div class="data-block"><h3>' + esc(title) + '</h3><table class="data-table"><tbody>' +
       list.map(function (port) {
-        var titleText = t(port.title || "");
+        var friendly = t(port.label || "") || t(port.title || "");
+        var explain = t(port.description || "");
         var extra = port.voltage !== undefined && port.voltage !== null ? ' <span class="type">' + esc(String(port.voltage)) + ' В</span>' : "";
-        return "<tr><td><b>" + esc(port.id) + "</b>" + (titleText ? ' <span class="muted">' + esc(titleText) + "</span>" : "") +
+        var first = friendly
+          ? "<b>" + esc(friendly) + '</b> <code class="port-id">' + esc(port.id) + "</code>"
+          : "<b><code>" + esc(port.id) + "</code></b>";
+        if (explain) first += '<div class="port-explain">' + esc(explain) + "</div>";
+        return "<tr><td>" + first +
           '</td><td><span class="tag">' + esc(port.type || port.kind || "—") + "</span>" + extra + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
@@ -657,6 +667,53 @@
     return '<dl class="kv">' + rows.map(function (row) {
       return '<div class="kv-row"><dt>' + esc(row[0]) + "</dt><dd>" + row[1] + "</dd></div>";
     }).join("") + "</dl>";
+  }
+
+  // Готовая школьная карточка из pages.education: teacher shows Atlas on a big screen.
+  function renderSchoolNotes(item, visualImage) {
+    var notes = item.school_notes || [];
+    if (!notes.length) return "";
+    var openLabel = lang === "en" ? "Open the full lesson:" : lang === "zh" ? "打开完整课程：" : "Открыть занятие целиком:";
+    var detailsLabel = lang === "en" ? "Details for the teacher" : lang === "zh" ? "教师说明" : "Подробности для учителя";
+    return '<section class="lesson-ready" aria-label="' + esc(detailsLabel) + '">' +
+      notes.map(function (note, noteIndex) {
+        var terms = (note.terms || []).map(function (term) {
+          return '<div class="lesson-term"><dt><b>' + esc(term.label || "") + '</b>' +
+            (term.code ? ' <code>' + esc(term.code) + '</code>' : "") +
+            '</dt><dd>' + esc(term.text || "") + '</dd></div>';
+        }).join("");
+        var small = (note.smallprint || []).map(function (row) {
+          return '<li><b>' + esc(row.code || "") + '</b> — ' + esc(row.text || "") + '</li>';
+        }).join("");
+        var lessonTitle = [note.lesson_course, note.lesson_number ? "· занятие " + note.lesson_number : "",
+                           note.lesson_title].filter(Boolean).join(" ");
+        // В школьном занятии на общей картинке два кубика; в Атласе — паспорт одного.
+        // Для этого случая мастер-заметка хранит отдельный лид atlas_lead.
+        var leadText = note.atlas_lead || note.lead || "";
+        var body = '<p class="lesson-eyebrow">' + esc(note.eyebrow || "") + '</p>' +
+          '<h2>' + esc(note.title || "") + '</h2>' +
+          (leadText ? '<p class="lesson-lead">' + esc(leadText) + '</p>' : "") +
+          (terms ? '<dl class="lesson-terms">' + terms + '</dl>' : "") +
+          (note.note ? '<p class="lesson-note">' + esc(note.note) + '</p>' : "") +
+          (small ? '<details class="lesson-smallprint"><summary>' + esc(detailsLabel) + '</summary><ul>' + small + '</ul></details>' : "") +
+          (note.lesson_url ? '<p class="lesson-full"><a href="' + esc(siteHref(note.lesson_url)) + '">' +
+            esc(openLabel) + " " + esc(lessonTitle) + " →</a></p>" : "");
+        return '<div class="lesson-ready-grid"><div class="lesson-ready-text">' + body + '</div>' +
+          (noteIndex === 0 && visualImage ? '<div class="lesson-ready-image">' + visualImage + '</div>' : '') +
+          '</div>';
+      }).join("") + '</section>';
+  }
+
+  function renderSchoolLessons(item) {
+    var lessons = item.school_lessons || [];
+    if (!lessons.length) return "";
+    var title = lang === "en" ? "School lessons with this block" : lang === "zh" ? "使用此方块的学校课程" : "Школьные занятия с этим блоком";
+    return '<details class="school-lessons"><summary>' + esc(title + " · " + lessons.length) + '</summary><ul>' +
+      lessons.map(function (lesson) {
+        var label = [lesson.course, lesson.number ? "· занятие " + lesson.number : "", lesson.title]
+          .filter(Boolean).join(" ");
+        return '<li><a href="' + esc(siteHref(lesson.url || "/school")) + '">' + esc(label) + '</a></li>';
+      }).join("") + '</ul></details>';
   }
 
   function renderBlockDetail(data, id, route) {
@@ -684,6 +741,10 @@
     var tpl = item.template || {};
     var cg = item.codegen || {};
     document.title = (isVisual ? "VISUAL · " : "") + t(item.name) + " — " + t(data.meta.title) + " — Атлас SiaPLC";
+    var standardLabel = lang === "en" ? "FBD block construction standard →" :
+      lang === "zh" ? "FBD 方块构建标准 →" : "Стандарт построения FBD-блоков →";
+    var standardHtml = '<p class="topic-link"><a href="' +
+      esc(siteHref("/fbd-blocks-standard")) + '">' + esc(standardLabel) + '</a></p>';
 
     var visualImage = item.image
       ? '<figure class="block-figure"><img src="' + BASE + "/" + esc(item.image) + '" alt="' + esc(t(item.name)) + '"></figure>'
@@ -707,7 +768,11 @@
           if (param.options !== undefined) limits.push(lt("options") + ": " + plainValue(param.options));
           if (param.unit !== undefined) limits.push("unit: " + plainValue(param.unit));
           var name = t(param.title) || param.name;
-          return "<tr><td><b>" + esc(name) + "</b>" + (param.title && name !== param.name ? ' <span class="type">' + esc(param.name) + "</span>" : "") +
+          var explain = t(param.description || "");
+          var firstCell = "<b>" + esc(name) + "</b>" +
+            (name !== param.name ? ' <code class="param-code">' + esc(param.name) + "</code>" : "") +
+            (explain ? '<div class="param-explain">' + esc(explain) + "</div>" : "");
+          return "<tr><td>" + firstCell +
             "</td><td>" + esc(param.type || "—") + "</td><td><code>" + esc(plainValue(param.default)) + "</code></td><td>" +
             esc(limits.length ? limits.join(" · ") : "—") + "</td></tr>";
         }).join("") + "</tbody></table></div>"
@@ -776,11 +841,15 @@
         esc(lt("deprecatedBadge")) + "</div><p>" + esc(lt("deprecatedLead")) + "</p>" +
         (replacements ? '<p><b>' + esc(lt("replacedBy")) + ":</b></p><div class=\"chips\">" + replacements + "</div>" : "") + "</section>";
     }
+    var schoolHtml = renderSchoolNotes(item, visualImage);
     content.innerHTML = back +
-      '<div class="block-detail-head"><p class="eyebrow">' + esc(groupLabel) + " · id " + esc(item.id) + "</p><h1>" + esc(t(item.name)) + "</h1></div>" +
+      '<div class="block-detail-head"><p class="eyebrow">' + esc(groupLabel) + " · id " + esc(item.id) + "</p><h1>" + esc(t(item.name)) + "</h1>" +
+      standardHtml + "</div>" +
       roleBanner +
+      schoolHtml +
+      renderSchoolLessons(item) +
       '<div class="block-detail"><div class="block-detail-main">' +
-        visualImage + narrative +
+        (schoolHtml ? "" : visualImage) + narrative +
         '<section class="data-section"><h2>' + esc(lt("inputs")) + ", " + esc(lt("outputs")) + ", " + esc(lt("terminals")) + "</h2>" +
           blockDetailPorts(item.inputs, lt("inputs")) + blockDetailPorts(item.outputs, lt("outputs")) + blockDetailPorts(item.terminals, lt("terminals")) + "</section>" +
         '<section class="data-section"><h2>' + esc(lt("parameter")) + "</h2>" + paramHtml + "</section>" +
@@ -1092,8 +1161,12 @@
       });
 
       var shownWithExamples = shown.filter(function (item) { return (Number(item.examples_count) || 0) > 0; }).length;
+      var widgetStandard = lang === "en" ? "HMI widget construction standard →" :
+        lang === "zh" ? "HMI 控件构建标准 →" : "Стандарт построения виджетов HMI →";
       content.innerHTML = "<h1>" + esc(t(data.meta.title)) + "</h1>" +
         '<p class="lead">' + esc(t(data.meta.desc)) + "</p>" +
+        '<p class="topic-link"><a href="' + esc(siteHref("/widgets-standard")) + '">' +
+        esc(widgetStandard) + "</a></p>" +
         '<p class="empty">' + lt("found") + ": " + shown.length + " · " + items.length +
         " · " + esc(lt("withExamples")) + ": " + shownWithExamples +
         " · " + esc(lt("withoutExamples")) + ": " + (shown.length - shownWithExamples) + "</p>" +
@@ -1112,6 +1185,32 @@
   }
 
   /* ── Стандарты ──────────────────────────────────────────────────── */
+
+  function renderTopicStandards(topics) {
+    if (!topics || !topics.length) return "";
+    var title = lang === "en" ? "FBD block and HMI widget standards" :
+      lang === "zh" ? "FBD 方块与 HMI 控件标准" : "Стандарты FBD-блоков и HMI-виджетов";
+    var lead = lang === "en"
+      ? "Two active SiaPLC standards explain how FBD blocks and HMI widgets are built, checked and accepted. The full texts live on the site."
+      : lang === "zh"
+        ? "两项现行 SiaPLC 标准说明 FBD 方块和 HMI 控件的构建、检查与验收规则。完整文本在网站上。"
+        : "Два действующих стандарта SiaPLC объясняют, как устроены, проверяются и принимаются FBD-блоки и HMI-виджеты. Полные тексты открываются на сайте.";
+    var open = lang === "en" ? "Open the full standard →" : lang === "zh" ? "打开完整标准 →" : "Открыть стандарт целиком →";
+    var cards = topics.map(function (topic) {
+      var parts = (topic.parts || []).map(function (part) {
+        return esc(part.title) + " — " + esc(part.sections);
+      }).join(" · ");
+      return '<article class="topic-card">' +
+        '<p class="topic-code">' + esc(topic.code) + " · " + esc(topic.status) + " · " + esc(topic.updated) + '</p>' +
+        "<h3>" + esc(topic.title) + "</h3>" +
+        '<p class="topic-intro">' + esc(topic.intro || topic.summary || "") + "</p>" +
+        '<p class="topic-parts">' + parts + "</p>" +
+        '<p class="topic-open"><a href="' + esc(siteHref(topic.url || "/")) + '">' + esc(open) + "</a></p>" +
+        "</article>";
+    }).join("");
+    return '<section class="topic-standards" id="topic-standards"><h2>' + esc(title) + "</h2>" +
+      '<p class="lead">' + esc(lead) + '</p><div class="topic-cards">' + cards + "</div></section>";
+  }
 
   function renderNumberedStandards(numbered) {
     if (!numbered || !(numbered.items || []).length) return "";
@@ -1170,6 +1269,7 @@
       '<p class="lead">' + esc(t(data.meta.desc)) + "</p>" +
       '<p class="empty">' + lt("version") + " " + esc(data.meta.version || "") + " · " +
       data.meta.count + " " + lt("files") + "</p>" +
+      renderTopicStandards(data.topics) +
       renderNumberedStandards(data.numbered) +
       '<h2 style="font-size:1em;margin:14px 0 8px">' + esc(lt("parts")) + "</h2>" +
       '<div class="rows">' + rows + "</div>";

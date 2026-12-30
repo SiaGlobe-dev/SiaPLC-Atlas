@@ -20,9 +20,9 @@
     <SelfContained>false</SelfContained>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <AvaloniaNameGeneratorIsEnabled>true</AvaloniaNameGeneratorIsEnabled>
-    <Version>0.1.76</Version>
-    <FileVersion>0.1.76</FileVersion>
-    <AssemblyVersion>0.1.76</AssemblyVersion>
+    <Version>0.1.80</Version>
+    <FileVersion>0.1.80</FileVersion>
+    <AssemblyVersion>0.1.80</AssemblyVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -37,24 +37,10 @@
     <AvaloniaResource Include="Assets\atlas.ico" />
   </ItemGroup>
 
-  <!-- Оболочка по действующему стандарту HMI/FBD: та же шапка, темы, настройки и WebView-хост. -->
+  <!-- Оболочка, темы, настройки и стили — только SiaGlobe.UI.Kit по ui.manifest.json. -->
   <ItemGroup>
-    <Compile Include="..\SiaPLC-FBD-Mini\Services\Localization.cs" Link="Linked\Localization.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Services\UiLocalizer.cs" Link="Linked\UiLocalizer.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Models\ThemeSpec.cs" Link="Linked\ThemeSpec.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Services\ThemeManager.cs" Link="Linked\ThemeManager.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Controls\ChromeOptions.cs" Link="Linked\ChromeOptions.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Controls\ChromeWindow.cs" Link="Linked\ChromeWindow.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Controls\PanelSwitch.cs" Link="Linked\PanelSwitch.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Controls\IChromeInteractive.cs" Link="Linked\IChromeInteractive.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Controls\ThemeCard.cs" Link="Linked\ThemeCard.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Controls\WindowChrome.cs" Link="Linked\WindowChrome.cs" />
-<Compile Include="..\SiaPLC-FBD-Mini\Services\UiSettings.cs" Link="Linked\UiSettings.cs" />
-<Compile Include="..\SiaPLC-FBD-Mini\Services\BuildInfo.cs" Link="Linked\BuildInfo.cs" />
-<Compile Include="..\SiaPLC-FBD-Mini\Views\SettingsWindow.cs" Link="Linked\SettingsWindow.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Services\UpdateCheck.cs" Link="Linked\UpdateCheck.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Services\WindowPlacement.cs" Link="Linked\WindowPlacement.cs" />
-    <!-- Витринный кадр самой программы: клиентский контур, приватность, PNG/WebP. -->
+    <ProjectReference Include="..\..\SiaKitsLab\Kits\SiaGlobe.UI.Kit\SiaGlobe.UI.Kit.csproj" />
+    <!-- Только прикладные помощники: WebView2-хост и витринный кадр (без оболочки/тем/настроек). -->
     <Compile Include="..\SiaPLC-FBD-Mini\Services\WindowShot.cs" Link="Linked\WindowShot.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Services\ShowcaseExport.cs" Link="Linked\ShowcaseExport.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Controls\WebView2Panel.cs" Link="Linked\WebView2Panel.cs" />
@@ -63,6 +49,8 @@
   <ItemGroup>
     <None Update="config.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="ui.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="lang\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="ui.manifest.json" />
     <None Include="web\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="atlas\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="showcase\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

@@ -6,7 +6,8 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using Avalonia.Threading;
-using SiaPLC.FbdMini.Services;
+using SiaGlobe.UI.Kit;
+using SiaGlobe.UI.Kit.Theming;
 using SiaPLCAtlas.ViewModels;
 
 namespace SiaPLCAtlas.Services;
@@ -341,6 +342,7 @@ public static class WebServer
 
         if (path is "/api/state" or "/api/version")
         {
+            var ui = SiaUiBootstrap.Current?.State;
             Json(ctx, 200, path == "/api/version"
                 ? (object)new { ok = true, name = AppInfo.Name, version = AppInfo.Version, mode = AppInfo.Build }
                 : new
@@ -357,10 +359,10 @@ public static class WebServer
                     atlas_dir = Config.AtlasDir,
                     atlas = _vm?.AtlasState ?? "",
                     token_path = TokenPath,
-                    ui_font = UiSettingsStore.Current.FontSize,
-                    ui_zoom = UiSettingsStore.Current.Zoom,
-                    theme = ThemeManager.Current.Id,
-                    language = Loc.Language
+                    ui_font = ui?.FontSize ?? 20,
+                    ui_zoom = ui?.Zoom ?? 1,
+                    theme = ui?.ThemeId ?? SiaThemeRuntime.Current.Id,
+                    language = ui?.Language ?? "ru"
                 });
             return;
         }
@@ -390,15 +392,19 @@ public static class WebServer
             }
             var theme = (ctx.Request.QueryString["theme"] ?? "").Trim();
             var lang = (ctx.Request.QueryString["lang"] ?? "").Trim();
-            if ((theme.Length > 0 && !ThemeManager.Has(theme)) || (lang.Length > 0 && lang is not ("ru" or "en" or "zh")))
+            var ui = SiaUiBootstrap.Current;
+            var normalizedTheme = theme.Length > 0 ? SiaThemeRuntime.Find(theme)?.Id : null;
+            if ((theme.Length > 0 && (ui is null || normalizedTheme is null
+                    || !ui.Descriptor.Themes.Ordered.Contains(normalizedTheme, StringComparer.Ordinal)))
+                || (lang.Length > 0 && (ui is null || !ui.Descriptor.Languages.Ordered.Contains(lang, StringComparer.Ordinal))))
             {
                 Json(ctx, 400, new { ok = false, error = "неизвестная тема или язык" });
                 return;
             }
             Dispatcher.UIThread.Post(() =>
             {
-                if (theme.Length > 0) ThemeManager.Apply(theme, persist: true);
-                if (lang.Length > 0) Loc.SetLanguage(AppContext.BaseDirectory, lang);
+                if (theme.Length > 0 && normalizedTheme is not null) ui?.SetTheme(normalizedTheme);
+                if (lang.Length > 0) ui?.SetLanguage(lang);
             });
             Json(ctx, 200, new { ok = true, theme, language = lang });
             return;
@@ -618,22 +624,25 @@ public static class WebServer
         data = data.Replace("</", "<\\/");
         sections = sections.Replace("</", "<\\/");
 
-        // Базовый размер шрифта — из кита настроек программы: атлас уважает выбор человека.
-        var fontSize = (int)UiSettingsStore.Current.FontSize;
+        // Базовый размер шрифта — из состояния SiaGlobe.UI.Kit: атлас уважает выбор человека.
+        var ui = SiaUiBootstrap.Current?.State;
+        var fontSize = (int)Math.Round(ui?.FontSize ?? 20);
         if (fontSize < 12 || fontSize > 48) fontSize = 20;
 
         // База путей: пусто у себя, "/atlas" когда атлас открыт через сайт.
         var basePath = BaseOf(ctx);
         var themeCss = CurrentThemeCss();
-        var themeOptions = string.Join("", ThemeManager.Themes
+        var themes = SiaThemeRuntime.Themes
             .OrderBy(t => t.Order)
+            .ToList();
+        var themeOptions = string.Join("", themes
             .Select(t => "<option value=\"" + System.Net.WebUtility.HtmlEncode(t.Id) + "\">" +
                          System.Net.WebUtility.HtmlEncode(t.DisplayName) + "</option>"));
         // Раннему выбору темы в <head> нужен тот же список допустимых id, что и у page.js.
-        var themeIdsJson = "[" + string.Join(",", ThemeManager.Themes
-            .OrderBy(t => t.Order)
+        var themeIdsJson = "[" + string.Join(",", themes
             .Select(t => "\"" + t.Id.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"")) + "]";
-        var lang = Loc.Language is "en" or "zh" ? Loc.Language : "ru";
+        var uiLanguage = ui?.Language ?? "ru";
+        var lang = uiLanguage is "en" or "zh" ? uiLanguage : "ru";
         // Мобильные браузеры и промежуточные кэши иногда держат JS дольше
         // no-store. Явная версия по mtime гарантирует загрузку исправления,
         // которое помнит язык и показывает диагностику.
@@ -648,7 +657,7 @@ public static class WebServer
             .Replace("{{BASE}}", basePath)
             .Replace("{{PAGE}}", pageId)
             .Replace("{{LANG}}", lang)
-            .Replace("{{THEME_ID}}", ThemeManager.Current.Id)
+            .Replace("{{THEME_ID}}", ui?.ThemeId ?? SiaThemeRuntime.Current.Id)
             .Replace("{{THEME_OPTIONS}}", themeOptions)
             .Replace("{{THEME_IDS_JSON}}", themeIdsJson)
             .Replace("{{THEME_CSS}}", themeCss)
@@ -688,7 +697,7 @@ public static class WebServer
             catch { return "#FFFFFF"; }
         }
         var css = new StringBuilder();
-        void AppendVars(string selector, SiaPLC.FbdMini.Models.ThemeSpec t)
+        void AppendVars(string selector, SiaThemeSpec t)
         {
             css.Append(selector).Append('{');
             css.Append(V("blue", t.Accent)).Append(V("ink", t.Text)).Append(V("muted", t.Muted));
@@ -700,9 +709,9 @@ public static class WebServer
             css.Append(V("input-bg", t.InputBg)).Append(V("ok", t.Green)).Append(V("warn", t.Warn)).Append(V("alarm", t.Alarm));
             css.Append("}");
         }
-        AppendVars(":root", ThemeManager.Current);
+        AppendVars(":root", SiaThemeRuntime.Current);
         // Все четыре темы доступны переключателю в HTML и на публичном сайте.
-        foreach (var theme in ThemeManager.Themes.OrderBy(t => t.Order))
+        foreach (var theme in SiaThemeRuntime.Themes.OrderBy(t => t.Order))
         {
             AppendVars("html[data-atlas-theme=\"" + Safe(theme.Id) + "\"]", theme);
         }
