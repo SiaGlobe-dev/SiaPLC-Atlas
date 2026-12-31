@@ -38,5 +38,7 @@
       "text": "Russian, English and 中文 — the language switch is in the header of every page."
     }
   ],
-  "themes": []
+  "themes": [],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-Atlas",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-Atlas/releases"
 }

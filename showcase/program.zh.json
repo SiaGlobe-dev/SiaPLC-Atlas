@@ -38,5 +38,7 @@
       "text": "俄语、英语和中文——每个页面标题栏都有语言切换。"
     }
   ],
-  "themes": []
+  "themes": [],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-Atlas",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-Atlas/releases"
 }

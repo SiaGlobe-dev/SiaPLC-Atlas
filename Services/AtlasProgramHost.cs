@@ -56,25 +56,27 @@ public sealed class AtlasProgramHost : ISiaProgramHost
 
     public void WriteLog(string message) => FileLogger.Write(message);
 
-    /// <summary>Штатная кнопка ICON-001 открывает SiaUpdater для проверки обновлений Atlas.</summary>
+    /// <summary>Штатная кнопка ICON-001 открывает SiaSetup-SiaPLC.exe из папки основного комплекта.</summary>
     public string? ExecuteCommand(string command)
     {
         if (command != SiaBuiltInCommands.UpdatesCheck) return null;
         try
         {
-            string updater = Path.Combine(AppContext.BaseDirectory, "SiaUpdater.exe");
-            if (!File.Exists(updater)) return GetText("status.updater_missing");
+            var appDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            var installDir = Directory.GetParent(appDir)?.FullName ?? appDir;
+            string setup = Path.Combine(installDir, "SiaSetup-SiaPLC.exe");
+            if (!File.Exists(setup)) return GetText("status.updater_missing");
             Process.Start(new ProcessStartInfo
             {
-                FileName = updater,
-                Arguments = $"--dir \"{AppContext.BaseDirectory.TrimEnd('\\')}\" --show",
+                FileName = setup,
+                WorkingDirectory = installDir,
                 UseShellExecute = true,
             });
             return GetText("status.updater_started");
         }
         catch (Exception error)
         {
-            FileLogger.Write("SiaUpdater не запущен: " + error.Message);
+            FileLogger.Write("SiaSetup не запущен: " + error.Message);
             return FormatText("status.updater_failed", error.Message);
         }
     }
