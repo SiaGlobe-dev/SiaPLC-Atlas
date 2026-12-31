@@ -1,4 +1,4 @@
-/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-Atlas (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 (function () {
   var sectionsDoc = JSON.parse(document.getElementById("sectionsData").textContent);
   var page = JSON.parse(document.getElementById("pageData").textContent);
@@ -1487,7 +1487,7 @@
     renderFreshness();
     document.documentElement.lang = lang;
     var licenseEl = document.getElementById("atlasLicense");
-    if (licenseEl) licenseEl.textContent = "SiaPLC-AiStudio · SiaGlobe © 2026 · " + lt("licenseLabel");
+    if (licenseEl) licenseEl.textContent = "SiaPLC-Atlas · SiaGlobe © 2026 · " + lt("licenseLabel");
 
     var brandTitle = document.querySelector(".brand-title");
     var brandSub = document.querySelector(".brand-sub");

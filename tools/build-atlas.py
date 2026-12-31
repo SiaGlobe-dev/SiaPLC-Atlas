@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT
+# MIT License · Copyright (c) 2026 Elena Me · SiaPLC-Atlas (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT
 """Сборка индекса SiaPLC-Atlas из живых RELEASE-каталогов FBD и HMI.
 
 Это ещё снимок (не демон): генератор читает файлы-первоисточники и пишет
@@ -53,7 +53,7 @@ EXAMPLES = os.path.join(PROJECT, "Projects", "SiaPlc-STANDART-Projects", "exampl
 USER_EXAMPLES_SOURCE = os.path.join(PROJECT, "content", "user-examples.json")
 
 VERSION = "3.1.0"
-LICENSE = ("MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · "
+LICENSE = ("MIT License · Copyright (c) 2026 Elena Me · SiaPLC-Atlas (SiaGlobe, SiaPLC) · "
            "Source: https://siaplc.ru")
 BUILT_AT = datetime.now().astimezone().isoformat(timespec="seconds")
 DIAG = {"errors": [], "warnings": []}

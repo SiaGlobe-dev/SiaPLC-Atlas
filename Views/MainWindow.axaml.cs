@@ -156,6 +156,7 @@ public sealed class MainWindow : SiaShellWindow
         Grid.SetRow(statusBar, 1);
         body.Children.Add(statusBar);
         Body = body;
+        StatusChanged += OnShellStatusChanged;
 
         _lastTheme = runtime.State.ThemeId;
         _lastLanguage = runtime.State.Language;
@@ -192,6 +193,16 @@ public sealed class MainWindow : SiaShellWindow
     {
         Fonts.Add(block, 16);
         return block;
+    }
+
+    /// <summary>Результат действия обновления (включая отсутствие SiaSetup) — в видимой строке состояния.</summary>
+    private void OnShellStatusChanged(string message)
+    {
+        if (string.IsNullOrWhiteSpace(message)) return;
+        if (Dispatcher.UIThread.CheckAccess())
+            _statusCenterText.Text = message;
+        else
+            Dispatcher.UIThread.Post(() => _statusCenterText.Text = message);
     }
 
     public void OpenSettings(string _ = "") => ShowSettings();
