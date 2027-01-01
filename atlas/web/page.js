@@ -125,9 +125,16 @@
     return value[lang] || (lang === DEFAULT_LANG ? (value[DEFAULT_LANG] || "") : "") || "";
   }
 
+  // Перевод поля каталожной записи: name_i18n/purpose_i18n/... — карты {ru,en,zh}.
+  function wt(item, field) {
+    var localized = item && item[field + "_i18n"];
+    return localized ? t(localized) : String((item && item[field]) || "");
+  }
+
   // Ссылка на страницу сайта из Атласа: в прокси — свой корень, в отдельном окне — сайт.
   function siteHref(path) {
-    return BASE ? path : "https://siaplc.ru" + path;
+    var localized = (lang !== "ru" && path.indexOf("/") === 0) ? "/" + lang + path : path;
+    return BASE ? localized : "https://siaplc.ru" + localized;
   }
 
   function esc(value) {
@@ -294,7 +301,7 @@
   function shot(item) {
     if (item.image) {
       return '<span class="shot"><img loading="lazy" decoding="async" src="' + BASE + "/" + esc(item.image) +
-        '" alt="' + esc(t(item.name)) + '"></span>';
+        '" alt="' + esc(t(item.name_i18n) || t(item.name)) + '"></span>';
     }
     return '<span class="shot shot-missing"><span class="ph-note">' + esc(lt("imageMissing")) + "</span></span>";
   }
@@ -1014,6 +1021,12 @@
 
     var items = data.items || [];
     var tree = Array.isArray(data.tree) ? data.tree : [];
+    var taxonomyI18n = {};
+    tree.forEach(function (cat) {
+      if (cat.name_i18n) taxonomyI18n[cat.name] = cat.name_i18n;
+      (cat.groups || []).forEach(function (grp) { if (grp.name_i18n) taxonomyI18n[grp.name] = grp.name_i18n; });
+    });
+    function tn(name) { return taxonomyI18n[name] ? t(taxonomyI18n[name]) : (name || ""); }
     var activeCategory = "";
     var activeGroup = "";
     var collapsed = {};
@@ -1030,8 +1043,9 @@
     function queryMatches(item) {
       if (!query) return true;
       var path = itemPath(item);
-      return [item.id, t(item.name), item.purpose, item.how, item.hint,
-              item.category, item.group, path.join(" "), (item.display || []).join(" "),
+      return [item.id, wt(item, "name"), wt(item, "purpose"), wt(item, "how"), wt(item, "hint"),
+              t(item.category_i18n) || item.category, t(item.group_i18n) || item.group,
+              path.join(" "), (item.display || []).join(" "),
               JSON.stringify(item.demo || {})].join(" ").toLowerCase().indexOf(query) >= 0;
     }
     function itemMatches(item) {
@@ -1077,7 +1091,7 @@
             '<button type="button" class="wt-label wt-level1-button' +
               (activeCategory === cat.name && activeGroup === "" ? " on" : "") +
               (shownCount === 0 ? " wt-empty" : "") + '" data-wt-cat="' + esc(cat.name) + '">' +
-              '<span class="wt-name">' + esc(cat.name) + '</span><span class="n">' + shownCount + "</span></button>" +
+              '<span class="wt-name">' + esc(tn(cat.name)) + '</span><span class="n">' + shownCount + "</span></button>" +
           "</div>";
         if (hasChildren && open) {
           html += '<div class="wt-children">' + liveGroups.map(function (g) {
@@ -1086,7 +1100,7 @@
             return '<button type="button" class="wt-group-button' + (selected ? " on" : "") +
               (groupCount === 0 ? " wt-empty" : "") + '" data-wt-cat="' + esc(cat.name) +
               '" data-wt-group="' + esc(g.name) + '"><span class="wt-name">' +
-              esc(g.name || "Без подраздела") + '</span><span class="n">' + groupCount + "</span></button>";
+              esc(g.name ? tn(g.name) : (lang === "en" ? "No subgroup" : lang === "zh" ? "无分组" : "Без подраздела")) + '</span><span class="n">' + groupCount + "</span></button>";
           }).join("") + "</div>";
         }
         html += "</div>";
@@ -1130,9 +1144,9 @@
       function cardHtml(item) {
         var p = itemPath(item);
         var exampleCount = item.examples_count !== undefined ? Number(item.examples_count) || 0 : 0;
-        return '<div class="widget">' + shot(item) + "<h4>" + esc(item.name) + "</h4><p>" +
-          esc(item.purpose) + '</p><p class="widget-meta">' + esc(p[0] || "") +
-          (p[1] ? " / " + esc(p[1]) : "") +
+        return '<div class="widget">' + shot(item) + "<h4>" + esc(wt(item, "name")) + "</h4><p>" +
+          esc(wt(item, "purpose")) + '</p><p class="widget-meta">' + esc(p[0] ? tn(p[0]) : "") +
+          (p[1] ? " / " + esc(tn(p[1])) : "") +
           (item.version ? " · v" + esc(item.version) : "") + " · id " + esc(item.id) + "</p>" +
           '<p class="badges widget-examples">' + exampleCountBadge(exampleCount, "widgetExamplesHint") + "</p></div>";
       }
@@ -1150,11 +1164,11 @@
         sectionIndex++;
         sections.push('<section class="widget-category" data-widget-category="' + esc(cat.name) + '">' +
           '<h2 class="widget-level-banner widget-level-banner-1 group-banner-' + topTone + '">' +
-            '<span>' + esc(cat.name) + '</span><span class="widget-level-count">' + catCount + "</span></h2>" +
+            '<span>' + esc(tn(cat.name)) + '</span><span class="widget-level-count">' + catCount + "</span></h2>" +
           groupSections.map(function (g) {
             return '<section class="widget-subcategory" data-widget-group="' + esc(g.name) + '">' +
               '<h3 class="widget-level-banner widget-level-banner-2 group-banner-' + subTone + '">' +
-                '<span>' + esc(g.name || "Без подраздела") + '</span><span class="widget-level-count">' +
+                '<span>' + esc(g.name ? tn(g.name) : (lang === "en" ? "No subgroup" : lang === "zh" ? "无分组" : "Без подраздела")) + '</span><span class="widget-level-count">' +
                 g.items.length + "</span></h3>" +
               '<div class="widgets-grid">' + g.items.map(cardHtml).join("") + "</div></section>";
           }).join("") + "</section>");
@@ -1198,12 +1212,12 @@
     var open = lang === "en" ? "Open the full standard →" : lang === "zh" ? "打开完整标准 →" : "Открыть стандарт целиком →";
     var cards = topics.map(function (topic) {
       var parts = (topic.parts || []).map(function (part) {
-        return esc(part.title) + " — " + esc(part.sections);
+        return esc(t(part.title)) + " — " + esc(part.sections);
       }).join(" · ");
       return '<article class="topic-card">' +
-        '<p class="topic-code">' + esc(topic.code) + " · " + esc(topic.status) + " · " + esc(topic.updated) + '</p>' +
-        "<h3>" + esc(topic.title) + "</h3>" +
-        '<p class="topic-intro">' + esc(topic.intro || topic.summary || "") + "</p>" +
+        '<p class="topic-code">' + esc(topic.code) + " · " + esc(t(topic.status)) + " · " + esc(topic.updated) + '</p>' +
+        "<h3>" + esc(t(topic.title)) + "</h3>" +
+        '<p class="topic-intro">' + esc(t(topic.intro) || t(topic.summary) || "") + "</p>" +
         '<p class="topic-parts">' + parts + "</p>" +
         '<p class="topic-open"><a href="' + esc(siteHref(topic.url || "/")) + '">' + esc(open) + "</a></p>" +
         "</article>";
@@ -1261,7 +1275,7 @@
     setSearch("");
 
     var rows = (data.parts || []).map(function (part) {
-      return '<div class="row"><div><h4>' + esc(part.title) + "</h4><p>" +
+      return '<div class="row"><div><h4>' + esc(t(part.title)) + "</h4><p>" +
         esc(t(part.purpose)) + "</p></div><span class=\"badge\">" + part.count + "</span></div>";
     }).join("");
 
@@ -1290,7 +1304,7 @@
       }).slice(0, 400);
 
       var rows = templates.map(function (item) {
-        var size = item.bytes < 1024 ? "<1 КБ" : Math.round(item.bytes / 1024) + " КБ";
+        var size = item.bytes < 1024 ? "<1 " + (lang === "ru" ? "КБ" : "KB") : Math.round(item.bytes / 1024) + (lang === "ru" ? " КБ" : " KB");
         return '<div class="row"><div><h4>' + esc(item.block || item.file) + "</h4><p>" +
           esc(item.file) + (item.used_by && item.used_by.length ? " · " + esc(item.used_by.join(", ")) : "") +
           (item.source_sha256 ? " · sha256 " + esc(item.source_sha256.slice(0, 12)) + "…" : "") +

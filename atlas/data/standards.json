@@ -27,27 +27,59 @@
    "id": "fbd",
    "code": "SiaPLC.FBD.Standard",
    "schema": "sia.fbd-block-standard/1",
-   "title": "Стандарт построения FBD-блоков",
-   "summary": "Один паспорт — один блок — один шаблон. Блок не рисуется и не программируется отдельно от SiaPLC-FBD-Mini: паспорт задаёт имя, порты, параметры и справку, шаблон — реальное поведение, а программа сама строит карточку на холсте. Новый блок проходит проверку типов, схему, свойства, оба режима «Да/Нет» и «bool», три языка интерфейса и только после этого считается готовым.",
-   "intro": "Канонический стандарт для всех, кто создаёт, изменяет или проверяет блоки SiaPLC-FBD-Mini. Он отвечает на вопросы: что такое блок, где живёт его паспорт, какие поля обязательны, как названы порты и параметры, как блок показывается в двух режимах подписей, как рождается код и по каким воротам блок допускается в палитру. Состав и счётчики палитры меняются; источник истины — мастер-паспорта блоков и живая палитра SiaPLC-FBD-Mini.",
-   "status": "действует",
+   "title": {
+    "ru": "Стандарт построения FBD-блоков",
+    "en": "Standard for constructing FBD blocks",
+    "zh": "构建 FBD 块的标准"
+   },
+   "summary": {
+    "ru": "Один паспорт — один блок — один шаблон. Блок не рисуется и не программируется отдельно от SiaPLC-FBD-Mini: паспорт задаёт имя, порты, параметры и справку, шаблон — реальное поведение, а программа сама строит карточку на холсте. Новый блок проходит проверку типов, схему, свойства, оба режима «Да/Нет» и «bool», три языка интерфейса и только после этого считается готовым.",
+    "en": "One passport - one block - one template. The block is not drawn or programmed separately from SiaPLC-FBD-Mini: the passport specifies the name, ports, parameters and help, the template specifies the actual behavior, and the program itself builds the card on the canvas. The new block undergoes type checking, schema, properties, both “Yes/No” and “bool” modes, three interface languages, and only after that is considered ready.",
+    "zh": "一本护照 - 一个区块 - 一个模板。该块不是与 SiaPLC-FBD-Mini 分开绘制或编程的：护照指定名称、端口、参数和帮助，模板指定实际行为，程序本身在画布上构建卡。新块经过类型检查、模式、属性、“是/否”和“布尔”模式、三种接口语言，只有在这之后才被认为准备就绪。"
+   },
+   "intro": {
+    "ru": "Канонический стандарт для всех, кто создаёт, изменяет или проверяет блоки SiaPLC-FBD-Mini. Он отвечает на вопросы: что такое блок, где живёт его паспорт, какие поля обязательны, как названы порты и параметры, как блок показывается в двух режимах подписей, как рождается код и по каким воротам блок допускается в палитру. Состав и счётчики палитры меняются; источник истины — мастер-паспорта блоков и живая палитра SiaPLC-FBD-Mini.",
+    "en": "The canonical standard for everyone who creates, modifies or tests SiaPLC-FBD-Mini blocks. He answers the questions: what is a block, where its passport lives, what fields are required, what the ports and parameters are named, how the block is shown in two signature modes, how the code is generated and by what gates the block is allowed into the palette. The composition and counters of the palette change; the source of truth is the block master passports and the SiaPLC-FBD-Mini live palette.",
+    "zh": "适用于创建、修改或测试 SiaPLC-FBD-Mini 块的每个人的规范标准。他回答了以下问题：什么是块、它的护照位于哪里、需要哪些字段、端口和参数的命名、块如何以两种签名模式显示、代码如何生成以及通过什么门允许块进入调色板。调色板的组成和计数器发生变化；事实来源是块主护照和 SiaPLC-FBD-Mini 实时调色板。"
+   },
+   "status": {
+    "ru": "действует",
+    "en": "valid",
+    "zh": "有效的"
+   },
    "updated": "29.12.2026",
    "url": "/fbd-blocks-standard",
    "parts": [
     {
-     "title": "Раздел 1. Паспорт и порты",
+     "title": {
+      "ru": "Раздел 1. Паспорт и порты",
+      "en": "Section 1. Passport and ports",
+      "zh": "第 1 节 护照和口岸"
+     },
      "sections": 6
     },
     {
-     "title": "Раздел 2. Карточка, режимы и справка",
+     "title": {
+      "ru": "Раздел 2. Карточка, режимы и справка",
+      "en": "Section 2. Card, modes and help",
+      "zh": "第 2 部分. 卡、模式和帮助"
+     },
      "sections": 4
     },
     {
-     "title": "Раздел 3. Поведение и жизненный цикл",
+     "title": {
+      "ru": "Раздел 3. Поведение и жизненный цикл",
+      "en": "Section 3. Behavior and life cycle",
+      "zh": "第 3 节. 行为和生命周期"
+     },
      "sections": 3
     },
     {
-     "title": "Раздел 4. Приёмка и эталон",
+     "title": {
+      "ru": "Раздел 4. Приёмка и эталон",
+      "en": "Section 4. Acceptance and standard",
+      "zh": "第四节 验收与标准"
+     },
      "sections": 3
     }
    ],
@@ -58,27 +90,59 @@
    "id": "widgets",
    "code": "SiaPLC.Widget.Standard",
    "schema": "sia.widget-standard/1",
-   "title": "Стандарт построения виджетов HMI",
-   "summary": "Виджет — атомарный элемент панели: один смысл, один файл-паспорт widget.json, явные параметры, привязки и команды. Он рисует данные, полученные из панели, и отправляет только объявленные команды. Бизнес-логика остаётся в FBD; виджет не заменяет программу и не является монолитной страницей. Новый виджет допускается в сцену только после проверки в трёх размерах, на темах и с реальным контрактом.",
-   "intro": "Канонический стандарт для всех, кто создаёт, изменяет или принимает виджеты SiaPLC-HMI-Mini. Виджет — один самостоятельный атомарный элемент панели оператора: он показывает одно состояние или принимает одно действие, не содержит логики управления объектом и не прячет данные. На дату фиксации действующий каталог содержит 52 виджета в 7 категориях и 23 подразделах; таксономия — живая, её файл — источник структуры каталога.",
-   "status": "действует",
+   "title": {
+    "ru": "Стандарт построения виджетов HMI",
+    "en": "Standard for building HMI widgets",
+    "zh": "构建 HMI 控件的标准"
+   },
+   "summary": {
+    "ru": "Виджет — атомарный элемент панели: один смысл, один файл-паспорт widget.json, явные параметры, привязки и команды. Он рисует данные, полученные из панели, и отправляет только объявленные команды. Бизнес-логика остаётся в FBD; виджет не заменяет программу и не является монолитной страницей. Новый виджет допускается в сцену только после проверки в трёх размерах, на темах и с реальным контрактом.",
+    "en": "A widget is an atomic panel element: one meaning, one widget.json passport file, explicit parameters, bindings and commands. It draws the data received from the panel and sends only the declared commands. The business logic remains in the FBD; the widget does not replace the program and is not a monolithic page. A new widget is allowed into the scene only after testing in three sizes, on themes and with a real contract.",
+    "zh": "控件是一个原子面板元素：一种含义、一个 widget.json 护照文件、显式参数、绑定和命令。它提取从面板接收的数据并仅发送声明的命令。业务逻辑保留在 FBD 中；该控件不会取代程序，也不是一个整体页面。只有在三种尺寸、主题和真实合同的测试之后，新的控件才允许进入场景。"
+   },
+   "intro": {
+    "ru": "Канонический стандарт для всех, кто создаёт, изменяет или принимает виджеты SiaPLC-HMI-Mini. Виджет — один самостоятельный атомарный элемент панели оператора: он показывает одно состояние или принимает одно действие, не содержит логики управления объектом и не прячет данные. На дату фиксации действующий каталог содержит 52 виджета в 7 категориях и 23 подразделах; таксономия — живая, её файл — источник структуры каталога.",
+    "en": "The canonical standard for everyone who creates, modifies or hosts SiaPLC-HMI-Mini widgets. A widget is one independent atomic element of the operator panel: it shows one state or takes one action, does not contain object control logic and does not hide data. As of the date of recording, the current catalog contains 52 widgets in 7 categories and 23 subsections; The taxonomy is live, its file is the source of the directory structure.",
+    "zh": "适用于创建、修改或托管 SiaPLC-HMI-Mini 控件的每个人的规范标准。控件是操作员面板的一个独立原子元素：它显示一种状态或采取一种操作，不包含对象控制逻辑并且不隐藏数据。截至记录日期，当前目录包含 7 个类别 23 个小节 52 个控件；分类是实时的，它的文件是目录结构的来源。"
+   },
+   "status": {
+    "ru": "действует",
+    "en": "valid",
+    "zh": "有效的"
+   },
    "updated": "29.12.2026",
    "url": "/widgets-standard",
    "parts": [
     {
-     "title": "Раздел 1. Назначение, каталог и состав",
+     "title": {
+      "ru": "Раздел 1. Назначение, каталог и состав",
+      "en": "Section 1. Purpose, catalog and composition",
+      "zh": "第一节 目的、目录和组成"
+     },
      "sections": 3
     },
     {
-     "title": "Раздел 2. Паспорт виджета",
+     "title": {
+      "ru": "Раздел 2. Паспорт виджета",
+      "en": "Section 2. Widget passport",
+      "zh": "第 2 节. 控件护照"
+     },
      "sections": 5
     },
     {
-     "title": "Раздел 3. Живой контракт и внешний вид",
+     "title": {
+      "ru": "Раздел 3. Живой контракт и внешний вид",
+      "en": "Section 3. Live Contract and Appearance",
+      "zh": "第 3 节 实时合同和外观"
+     },
      "sections": 4
     },
     {
-     "title": "Раздел 4. Приёмка и эталон",
+     "title": {
+      "ru": "Раздел 4. Приёмка и эталон",
+      "en": "Section 4. Acceptance and standard",
+      "zh": "第四节 验收与标准"
+     },
      "sections": 3
     }
    ],
@@ -92,72 +156,100 @@
  "parts": [
   {
    "id": "passports",
-   "title": "Паспорта",
+   "title": {
+    "ru": "Паспорта",
+    "en": "Passports",
+    "zh": "护照"
+   },
    "count": 202,
    "purpose": {
     "ru": "Что делает блок: порты, параметры, кодогенерация.",
-    "en": "Что делает блок: порты, параметры, кодогенерация.",
-    "zh": "Что делает блок: порты, параметры, кодогенерация."
+    "en": "What the block does: ports, parameters, code generation.",
+    "zh": "模块功能：端口、参数、代码生成。"
    }
   },
   {
    "id": "templates",
-   "title": "Шаблоны кода",
+   "title": {
+    "ru": "Шаблоны кода",
+    "en": "Code templates",
+    "zh": "代码模板"
+   },
    "count": 163,
    "purpose": {
     "ru": "Реальные .tpl из Codegen/Templates.",
-    "en": "Реальные .tpl из Codegen/Templates.",
-    "zh": "Реальные .tpl из Codegen/Templates."
+    "en": "Real .tpl files from Codegen/Templates.",
+    "zh": "来自 Codegen/Templates 的真实 .tpl 文件。"
    }
   },
   {
    "id": "widgets",
-   "title": "Виджеты HMI",
+   "title": {
+    "ru": "Виджеты HMI",
+    "en": "HMI widgets",
+    "zh": "HMI 控件"
+   },
    "count": 311,
    "purpose": {
     "ru": "Master-каталог Standards/widgets программы HMI.",
-    "en": "Master-каталог Standards/widgets программы HMI.",
-    "zh": "Master-каталог Standards/widgets программы HMI."
+    "en": "Master catalogue Standards/widgets of the HMI program.",
+    "zh": "HMI 程序的 Standards/widgets 主目录。"
    }
   },
   {
    "id": "boards",
-   "title": "Платы",
+   "title": {
+    "ru": "Платы",
+    "en": "Boards",
+    "zh": "开发板"
+   },
    "count": 1,
    "purpose": {
     "ru": "Платы и цели из FBD.",
-    "en": "Платы и цели из FBD.",
-    "zh": "Платы и цели из FBD."
+    "en": "Boards and targets from FBD.",
+    "zh": "来自 FBD 的开发板与目标。"
    }
   },
   {
    "id": "panel_templates",
-   "title": "Шаблоны панели",
+   "title": {
+    "ru": "Шаблоны панели",
+    "en": "Panel templates",
+    "zh": "面板模板"
+   },
    "count": 1,
    "purpose": {
     "ru": "Шаблоны панели FBD.",
-    "en": "Шаблоны панели FBD.",
-    "zh": "Шаблоны панели FBD."
+    "en": "FBD panel templates.",
+    "zh": "FBD 面板模板。"
    }
   },
   {
    "id": "targets",
-   "title": "Цели сборки",
+   "title": {
+    "ru": "Цели сборки",
+    "en": "Build targets",
+    "zh": "构建目标"
+   },
    "count": 1,
    "purpose": {
     "ru": "Цели сборки FBD.",
-    "en": "Цели сборки FBD.",
-    "zh": "Цели сборки FBD."
+    "en": "FBD build targets.",
+    "zh": "FBD 构建目标。"
    }
   },
   {
    "id": "i18n",
-   "title": "Переводы",
+   "title": {
+    "ru": "Переводы",
+    "en": "Translations",
+    "zh": "翻译"
+   },
    "count": 3,
    "purpose": {
     "ru": "Файлы языков паспортов.",
-    "en": "Файлы языков паспортов.",
-    "zh": "Файлы языков паспортов."
+    "en": "Passport language files.",
+    "zh": "护照语言文件。"
    }
   }
  ]

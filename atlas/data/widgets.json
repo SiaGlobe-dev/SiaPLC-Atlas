@@ -24,14 +24,20 @@
   "image_ready_widgets": 53,
   "image_missing_widgets": 0,
   "missing_images": [],
-  "translations_ru_only": true,
+  "translations_ru_only": false,
   "image_policy": "только canonical Standards/widgets/.../preview.png; старые сайтовые preview не используются",
   "tree_source": "Standards/widget-taxonomy.json + совпадающие физические папки Standards/widgets/<категория>/<подраздел>/<widget>; пустые категории запрещены",
   "taxonomy_schema": "siaplc/hmi/widget-taxonomy/1",
   "taxonomy_categories": 7,
   "with_examples": 10,
   "without_examples": 43,
-  "example_usage_rule": "examples_count = число опубликованных примеров, где blocks[].id содержит FBD-блок, в passport.json которого widget равен id этого HMI-виджета"
+  "example_usage_rule": "examples_count = число опубликованных примеров, где blocks[].id содержит FBD-блок, в passport.json которого widget равен id этого HMI-виджета",
+  "translations": [
+   "ru",
+   "en",
+   "zh"
+  ],
+  "translations_complete": true
  },
  "kind": "widgets",
  "items": [
@@ -91,7 +97,17 @@
    ],
    "example_source_blocks": [
     "hmi.web_button"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Кнопка действия",
+    "en": "Action button",
+    "zh": "动作按钮"
+   },
+   "purpose_i18n": {
+    "ru": "Кнопка панели оператора (Старт/Стоп/Сброс и т.п.).",
+    "en": "Operator panel button (Start/Stop/Reset, etc.).",
+    "zh": "操作面板按钮（启动/停止/重置等）。"
+   }
   },
   {
    "id": "alarm",
@@ -153,7 +169,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Авария (звонок)",
+    "en": "Emergency (call)",
+    "zh": "紧急情况（呼叫）"
+   },
+   "purpose_i18n": {
+    "ru": "Сигнал аварии: красная метка «АВАРИЯ» по реальному active из live-значения.",
+    "en": "Emergency signal: red “EMERGENCY” mark based on the real active from the live value.",
+    "zh": "紧急信号：红色“紧急”标记基于实时值的实际活动。"
+   },
+   "how_i18n": {
+    "ru": "props.bind (или legacy props.tag) → scene.values[bind]; active bool/число → «АВАРИЯ»/«НОРМА». Необязательный клик квитирует: action 'pulse' с payload.key = ackKey.",
+    "en": "props.bind (or legacy props.tag) → scene.values[bind]; active bool/number → “EMERGENCY”/“NORMAL”. Optional click acknowledges: action 'pulse' with payload.key = ackKey.",
+    "zh": "props.bind（或旧版 props.tag）→ scene.values[bind];活动布尔/数字→“紧急”/“正常”。可选的点击确认：动作“pulse”，payload.key = ackKey。"
+   },
+   "hint_i18n": {
+    "ru": "Покажи аварию по биту alarm.",
+    "en": "Show the alarm bit failure.",
+    "zh": "显示报警位故障。"
+   }
   },
   {
    "id": "autoclave_settings",
@@ -202,7 +238,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Автоклав: настройки",
+    "en": "Autoclave: settings",
+    "zh": "高压灭菌器：设置"
+   },
+   "purpose_i18n": {
+    "ru": "Панель настроек автоклава: уставки процесса, PID, калибровка, WiFi и стендовый режим.",
+    "en": "Autoclave settings panel: process settings, PID, calibration, WiFi and bench mode.",
+    "zh": "高压灭菌器设置面板：过程设置、PID、校准、WiFi 和工作台模式。"
+   }
   },
   {
    "id": "bench_panel",
@@ -251,7 +297,22 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Стенд",
+    "en": "Stand",
+    "zh": "站立"
+   },
+   "purpose_i18n": {
+    "ru": "Стендовый режим проекта: имитатор датчика тепла, обрыв и сброс защит.",
+    "en": "Bench mode of the project: heat sensor simulator, break and reset of protections.",
+    "zh": "项目的工作台模式：热传感器模拟器、保护断路和复位。"
+   },
+   "how_i18n": {
+    "ru": "Данные — из /api/state → bench.enabled и bench.sensors. Без датчиков переключатель и защиты скрыты, остаётся пояснение, что стенд для этого устройства не используется.",
+    "en": "Data - from /api/state → bench.enabled and bench.sensors. Without sensors, the switch and protection are hidden, leaving an explanation that the stand is not used for this device.",
+    "zh": "数据 - 来自 /api/state → bench.enabled 和 bench.sensors。如果没有传感器，开关和保护装置就会被隐藏起来，留下一个说明：支架不是用于该设备的。"
+   }
   },
   {
    "id": "estop",
@@ -318,7 +379,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Аварийный стоп",
+    "en": "Emergency stop",
+    "zh": "紧急停止"
+   },
+   "purpose_i18n": {
+    "ru": "Большая кнопка аварийного останова: подтверждённая команда останова и снятие критических регистров.",
+    "en": "Large emergency stop button: confirmed stop command and clearing of critical registers.",
+    "zh": "大型紧急停止按钮：确认停止命令并清除关键寄存器。"
+   },
+   "how_i18n": {
+    "ru": "Первый клик взводит кнопку, второй в течение confirmMs (по умолчанию 4000 мс) — отправляет команды. Каждому ключу из tags уходит action set {key, value: 0}, затем основной action (по умолчанию stop) с payload {key: targetKey, value: 1}. confirm = false отключает подтверждение. В live значение bind подсвечивает кнопку как аварийное состояние.",
+    "en": "The first click activates the button, the second within confirmMs (4000 ms by default) sends commands. Each key from tags goes with an action set {key, value: 0}, then the main action (stop by default) with payload {key: targetKey, value: 1}. confirm = false disables confirmation. In live, the bind value highlights the button as an emergency state.",
+    "zh": "第一次单击将激活按钮，第二次单击将在确认时间（默认为 4000 毫秒）内发送命令。标签中的每个键都带有一个操作集 {key, value: 0}，然后是带有负载 {key: targetKey, value: 1} 的主操作（默认停止）。确认 = false 禁用确认。在实时状态下，绑定值将按钮突出显示为紧急状态。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь большую кнопку АВАРИЙНЫЙ СТОП. tags — список ключей, которые нужно снять (0).",
+    "en": "Install a large EMERGENCY STOP button. tags — list of keys that need to be removed (0).",
+    "zh": "安装一个大的紧急停止按钮。 Tags — 需要删除的键列表 (0)。"
+   }
   },
   {
    "id": "firmware_version",
@@ -367,7 +448,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Версия прошивки",
+    "en": "Firmware version",
+    "zh": "固件版本"
+   },
+   "purpose_i18n": {
+    "ru": "Компактная плашка диагностики: автоматически показывает версию прошивки платы и точные дату и время её компиляции из /api/state.",
+    "en": "Compact diagnostic die: automatically shows the board firmware version and the exact date and time of its compilation from /api/state.",
+    "zh": "紧凑型诊断芯片：自动显示板固件版本及其从 /api/state 编译的确切日期和时间。"
+   }
   },
   {
    "id": "gauge_bar",
@@ -444,7 +535,17 @@
    ],
    "example_source_blocks": [
     "hmi.web_gauge"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Прибор-бар (градусник)",
+    "en": "Device-bar (thermometer)",
+    "zh": "设备栏（温度计）"
+   },
+   "purpose_i18n": {
+    "ru": "Горизонтальный прибор с цветной шкалой и текущим значением.",
+    "en": "Horizontal instrument with color scale and current value.",
+    "zh": "带有色标和当前值的水平仪器。"
+   }
   },
   {
    "id": "heater",
@@ -506,7 +607,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Нагреватель (ТЭН/реле)",
+    "en": "Heater (heater/relay)",
+    "zh": "加热器（加热器/继电器）"
+   },
+   "purpose_i18n": {
+    "ru": "Мнемоника ТЭНа/нагревателя: нагрев показывается только по реальному состоянию.",
+    "en": "Heating element/heater mnemonic: heating is shown only according to the actual state.",
+    "zh": "加热元件/加热器助记符：加热仅根据实际状态显示。"
+   },
+   "how_i18n": {
+    "ru": "Состояние берётся из bind → scene.values[bind] (bool или число: >0 — нагрев); если bind пуст — из active/running/on/value. При заданном bind отсутствие ключа в живых данных даёт «НЕТ ДАННЫХ» без подстановки демо. Свечение, волны тепла и подпись «НАГРЕВ» включаются только при активном значении; числовое состояние показывается как значение с unit/decimals.",
+    "en": "The state is taken from bind → scene.values[bind] (bool or number: >0 - heating); if bind is empty - from active/running/on/value. With bind specified, the absence of a key in live data gives “NO DATA” without demo substitution. The glow, heat waves and the “HEATING” sign are turned on only when the value is active; the numeric state is shown as a value with unit/decimals.",
+    "zh": "状态取自bind → scene.values[bind]（布尔或数字：>0 - 加热）；如果绑定为空 - 来自活动/运行/开启/值。指定绑定后，实时数据中缺少密钥会导致“无数据”，而无需演示替换。仅当该值处于活动状态时，辉光、热浪和“HEATING”标志才会打开；数字状态显示为带有单位/小数的值。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь ТЭН и укажи bind на состояние нагрева (по умолчанию heater); без данных виджет честно покажет «НЕТ ДАННЫХ».",
+    "en": "Install the heating element and specify bind to the heating state (heater by default); without data, the widget will honestly display “NO DATA.”",
+    "zh": "安装加热元件并指定绑定加热状态（默认为加热器）；如果没有数据，控件将诚实地显示“NO DATA”。"
+   }
   },
   {
    "id": "hmi_form",
@@ -563,7 +684,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Форма HMI",
+    "en": "HMI form",
+    "zh": "人机界面形式"
+   },
+   "purpose_i18n": {
+    "ru": "Настройки проекта (ПИД, продувка, безопасность), WiFi и стендовый режим.",
+    "en": "Project settings (PID, purge, safety), WiFi and bench mode.",
+    "zh": "项目设置（PID、净化、安全）、WiFi 和工作台模式。"
+   },
+   "how_i18n": {
+    "ru": "Строит форму по operator.json, значения берёт из state.settings/bench, сохраняет командами settings.save и wifi.save.",
+    "en": "Builds a form using operator.json, takes values ​​from state.settings/bench, saves them using the settings.save and wifi.save commands.",
+    "zh": "使用operator.json构建表单，从state.settings/bench获取值，使用settings.save和wifi.save命令保存它们。"
+   },
+   "hint_i18n": {
+    "ru": "Открой настройки автоклава или WiFi и сохрани изменения.",
+    "en": "Open the autoclave or WiFi settings and save the changes.",
+    "zh": "打开高压灭菌器或 WiFi 设置并保存更改。"
+   }
   },
   {
    "id": "hmi_list",
@@ -621,7 +762,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Список HMI",
+    "en": "List of HMIs",
+    "zh": "HMI 列表"
+   },
+   "purpose_i18n": {
+    "ru": "Программы стерилизации или журнал событий из HMI-сервера проекта.",
+    "en": "Sterilization programs or event log from the project HMI server.",
+    "zh": "来自项目 HMI 服务器的灭菌程序或事件日志。"
+   },
+   "how_i18n": {
+    "ru": "Читает presets/log из /hmi/api/state, выбор программы отправляет selectPreset, редактирование — presets.save.",
+    "en": "Reads presets/log from /hmi/api/state, program selection is sent by selectPreset, editing is sent by presets.save.",
+    "zh": "从/hmi/api/state读取预设/日志，程序选择由selectPreset发送，编辑由presets.save发送。"
+   },
+   "hint_i18n": {
+    "ru": "Покажи десять программ автоклава или журнал событий.",
+    "en": "Show ten autoclave programs or event log.",
+    "zh": "显示十个高压灭菌器程序或事件日志。"
+   }
   },
   {
    "id": "hmi_settings",
@@ -790,7 +951,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Настройки (поля)",
+    "en": "Settings (fields)",
+    "zh": "设置（字段）"
+   },
+   "purpose_i18n": {
+    "ru": "Поля настроек процесса с кнопкой «Сохранить».",
+    "en": "Process settings fields with a “Save” button.",
+    "zh": "使用“保存”按钮处理设置字段。"
+   },
+   "how_i18n": {
+    "ru": "Группы полей приходят из scene.ui.settings.groups (или params.groups), значения — из scene.settings. Сохранение отправляет action settings.save с payload {values}. В live демо-значения не показываются до первого пакета scene.",
+    "en": "Field groups come from scene.ui.settings.groups (or params.groups), values ​​- from scene.settings. The save sends action settings.save with payload {values}. In live demo values ​​are not shown until the first scene package.",
+    "zh": "字段组来自 scene.ui.settings.groups（或 params.groups），值 - 来自 scene.settings。保存会发送带有有效负载 {values} 的操作 settings.save。在现场演示中，直到第一个场景包才显示值。"
+   },
+   "hint_i18n": {
+    "ru": "Покажи настройки: гистерезис, продувка, реле, защита.",
+    "en": "Show the settings: hysteresis, purge, relay, protection.",
+    "zh": "显示设置：迟滞、清除、继电器、保护。"
+   }
   },
   {
    "id": "hmi_table",
@@ -858,7 +1039,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Таблица HMI",
+    "en": "HMI table",
+    "zh": "人机界面表"
+   },
+   "purpose_i18n": {
+    "ru": "Таблица из массива объектов: рецепты, очередь программ, журнал событий.",
+    "en": "A table from an array of objects: recipes, program queue, event log.",
+    "zh": "来自对象数组的表：配方、程序队列、事件日志。"
+   },
+   "how_i18n": {
+    "ru": "Берёт rows из presets/log или JSON-строку по bind; колонки — параметр columns (через запятую) или по ключам первой строки.",
+    "en": "Takes rows from presets/log or a JSON string using bind; columns - the columns parameter (separated by commas) or by the keys of the first row.",
+    "zh": "使用绑定从预设/日志或 JSON 字符串中获取行； columns - 列参数（以逗号分隔）或第一行的键。"
+   },
+   "hint_i18n": {
+    "ru": "Подключите bind к JSON из блока struct:Имя.table или используйте source=presets/log.",
+    "en": "Connect bind to JSON from struct:Name.table block or use source=presets/log.",
+    "zh": "将绑定从 struct:Name.table 块连接到 JSON 或使用 source=presets/log。"
+   }
   },
   {
    "id": "incubator",
@@ -907,7 +1108,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Инкубатор",
+    "en": "Incubator",
+    "zh": "孵化器"
+   },
+   "purpose_i18n": {
+    "ru": "Показывает состояние инкубатора: температура яйца, нагрев снизу, обдув вентилятором и свет.",
+    "en": "Shows the status of the incubator: egg temperature, bottom heating, fan blowing and light.",
+    "zh": "显示孵化器的状态：蛋温、底部加热、风扇吹动和灯光。"
+   }
   },
   {
    "id": "info_value",
@@ -979,7 +1190,17 @@
    ],
    "example_source_blocks": [
     "hmi.web_display"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Инфо-значение",
+    "en": "Info-value",
+    "zh": "信息价值"
+   },
+   "purpose_i18n": {
+    "ru": "Компактный блок: подпись, значение и дополнительный текст.",
+    "en": "Compact block: signature, meaning and additional text.",
+    "zh": "紧凑块：签名、含义和附加文本。"
+   }
   },
   {
    "id": "json_view",
@@ -1028,7 +1249,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "JSON проекта",
+    "en": "Project JSON",
+    "zh": "项目 JSON"
+   },
+   "purpose_i18n": {
+    "ru": "Живые JSON проекта: список файлов из LittleFS/Demo-FS, путь, размер и текст выбранного файла. Данные только по HTTP, вшитых копий нет.",
+    "en": "Live JSON of the project: list of files from LittleFS/Demo-FS, path, size and text of the selected file. Data is only via HTTP, there are no embedded copies.",
+    "zh": "项目的实时 JSON：LittleFS/Demo-FS 中的文件列表、所选文件的路径、大小和文本。数据仅通过 HTTP 传输，没有嵌入副本。"
+   }
   },
   {
    "id": "lcd16",
@@ -1091,7 +1322,22 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "purpose_i18n": {
+    "ru": "Двухстрочный LCD-экран 16×2: две строки из live-значений (bind/bind2 или шаблоны с {ключами}).",
+    "en": "Two-line LCD 16x2: two lines of live values ​​(bind/bind2 or patterns with {keys}).",
+    "zh": "两行 LCD 16x2：两行实时值（bind/bind2 或带有 {keys} 的模式）。"
+   },
+   "how_i18n": {
+    "ru": "props.bind → первая строка, props.bind2 → вторая (значение с | или переводом строки делится на две). props.line1/line2 — шаблоны с {ключами из scene.values}. Строка дополняется до 16 символов; нет данных — «—».",
+    "en": "props.bind → first line, props.bind2 → second (the value with | or line feed is divided into two). props.line1/line2 - templates with {keys from scene.values}. The line is padded to 16 characters; no data - \"—\".",
+    "zh": "props.bind → 第一行，props.bind2 → 第二行（带有 | 或换行符的值被分成两部分）。 props.line1/line2 - 带有 {keys from scene.values} 的模板。该行被填充为 16 个字符；没有数据 - “—”。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь LCD 16×2: две строки из live-значений.",
+    "en": "Install a 16×2 LCD: two lines of live values.",
+    "zh": "安装 16×2 LCD：两行实时值。"
+   }
   },
   {
    "id": "matrix_64x8",
@@ -1147,7 +1393,22 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Матрица 64×8",
+    "en": "Matrix 64x8",
+    "zh": "矩阵 64x8"
+   },
+   "purpose_i18n": {
+    "ru": "Показывает строку с платы точечной матрицей из круглых светодиодов.",
+    "en": "Shows a line from the board with a dot matrix of round LEDs.",
+    "zh": "显示板上的一条线，带有圆形 LED 点阵。"
+   },
+   "how_i18n": {
+    "ru": "64 столбца × 8 строк; строка берётся только из выбранного источника панели.",
+    "en": "64 columns × 8 rows; the string is taken only from the selected panel source.",
+    "zh": "64列×8行；该字符串仅取自选定的面板源。"
+   }
   },
   {
    "id": "matrix_probe_settings",
@@ -1206,7 +1467,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Настройки теста MAX7219",
+    "en": "MAX7219 Test Settings",
+    "zh": "MAX7219 测试设置"
+   },
+   "purpose_i18n": {
+    "ru": "Переключает раскладку и узоры диагностической матрицы MAX7219 прямо с веб-панели.",
+    "en": "Switches the layout and patterns of the MAX7219 diagnostic matrix directly from the web panel.",
+    "zh": "直接从网络面板切换 MAX7219 诊断矩阵的布局和模式。"
+   },
+   "how_i18n": {
+    "ru": "Читает состояние блока настроек по ключу bind, отправляет settings.set и settings.reset.",
+    "en": "Reads the state of the settings block using the bind key, sends settings.set and settings.reset.",
+    "zh": "使用绑定键读取设置块的状态，发送settings.set和settings.reset。"
+   },
+   "hint_i18n": {
+    "ru": "Меняйте раскладку и узор — матрица на плате обновится сразу.",
+    "en": "Change the layout and pattern - the matrix on the board will be updated immediately.",
+    "zh": "更改布局和图案 - 板上的矩阵将立即更新。"
+   }
   },
   {
    "id": "mode_selector",
@@ -1290,7 +1571,27 @@
    ],
    "example_source_blocks": [
     "hmi.web_switch"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Выбор режима",
+    "en": "Mode selection",
+    "zh": "模式选择"
+   },
+   "purpose_i18n": {
+    "ru": "Универсальный селектор режимов: ряд кнопок, одна из которых активна.",
+    "en": "Universal mode selector: a series of buttons, one of which is active.",
+    "zh": "通用模式选择器：一系列按钮，其中一个处于活动状态。"
+   },
+   "how_i18n": {
+    "ru": "Строит кнопки из params.options, активную берёт из значения bind, клик отправляет action с payload index/value. При params.source = programs плитка показывает название программы, строку параметров (эффект, яркость, скорость, таймер) и цветовой индикатор, если у программы задан color; клик применяет её параметры. Список программ кэшируется в localStorage (ключ на устройство и проект) — плитки видны сразу, а фоном подтягивается актуальный programsData.",
+    "en": "Builds buttons from params.options, takes the active one from the bind value, click sends an action with payload index/value. When params.source = programs, the tile shows the name of the program, a line of parameters (effect, brightness, speed, timer) and a color indicator if the program has color set; clicking applies its parameters. The list of programs is cached in localStorage (key for device and project) - the tiles are visible immediately, and the current programsData is pulled up in the background.",
+    "zh": "从 params.options 构建按钮，从绑定值中获取活动按钮，单击发送带有有效负载索引/值的操作。当 params.source =programs 时，图块显示程序名称、一行参数（效果、亮度、速度、定时器）以及颜色指示器（如果程序设置了颜色）；单击应用其参数。程序列表缓存在 localStorage（设备和项目的密钥）中 - 磁贴立即可见，并且当前的程序数据在后台提取。"
+   },
+   "hint_i18n": {
+    "ru": "Подходит для эффектов гирлянды, режимов работы, скоростей вентилятора. source = programs — чтобы на «Пульте» были именно настроенные программы проекта.",
+    "en": "Suitable for garland effects, operating modes, fan speeds. source = programs - so that the “Control” contains exactly the configured project programs.",
+    "zh": "适用于花环效果、操作模式、风扇速度。源 = 程序 - 以便“控件”包含已配置的项目程序。"
+   }
   },
   {
    "id": "motor",
@@ -1353,7 +1654,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Двигатель",
+    "en": "Engine",
+    "zh": "引擎"
+   },
+   "purpose_i18n": {
+    "ru": "Мнемоника электродвигателя: вал и крыльчатка вращаются только при реальной работе.",
+    "en": "Electric motor mnemonic: the shaft and impeller rotate only during actual operation.",
+    "zh": "电机助记：轴和叶轮仅在实际运行时旋转。"
+   },
+   "how_i18n": {
+    "ru": "Состояние берётся из bind → scene.values[bind] (bool или число: >0 — работа); если bind пуст — из active/running/on/value. При заданном bind отсутствие ключа в живых данных даёт «НЕТ ДАННЫХ» без подстановки демо. Крыльчатка вращается и подпись показывает «РАБОТА» только при активном значении; числовое состояние (например, обороты) показывается с unit/decimals; период вращения — spinSec.",
+    "en": "The state is taken from bind → scene.values[bind] (bool or number: >0 - work); if bind is empty - from active/running/on/value. With bind specified, the absence of a key in live data gives “NO DATA” without demo substitution. The impeller rotates and the signature shows “WORK” only when the value is active; numeric status (for example, revolutions) is shown with unit/decimals; rotation period - spinSec.",
+    "zh": "状态取自bind → scene.values[bind]（布尔或数字：>0 - 工作）；如果绑定为空 - 来自活动/运行/开启/值。指定绑定后，实时数据中缺少密钥会导致“无数据”，而无需演示替换。仅当该值有效时，叶轮旋转且签名显示“WORK”；数字状态（例如转数）以单位/小数显示；旋转周期 - spinSec。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь двигатель M1 и укажи bind на состояние работы (по умолчанию motor).",
+    "en": "Install motor M1 and set bind to the operating state (motor by default).",
+    "zh": "安装电机M1并设置bind为运行状态（默认为电机）。"
+   }
   },
   {
    "id": "nav_button",
@@ -1402,7 +1723,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Кнопка перехода (иконка)",
+    "en": "Go button (icon)",
+    "zh": "执行按钮（图标）"
+   },
+   "purpose_i18n": {
+    "ru": "Плавающая кнопка поверх панели: переход на другую страницу (настройки, назад, домой).",
+    "en": "Floating button on top of the panel: go to another page (settings, back, home).",
+    "zh": "面板顶部的浮动按钮：转到另一个页面（设置、返回、主页）。"
+   }
   },
   {
    "id": "number_field",
@@ -1471,7 +1802,27 @@
    ],
    "example_source_blocks": [
     "hmi.web_number"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Поле числа",
+    "en": "Number field",
+    "zh": "数字字段"
+   },
+   "purpose_i18n": {
+    "ru": "Точное число с клавиатуры и шагами − / +: код карты, уставка, номер квартиры.",
+    "en": "Exact number from the keyboard and steps − / +: card code, setting, apartment number.",
+    "zh": "键盘输入的确切数字和步骤 - / +：卡代码、设置、公寓号码。"
+   },
+   "how_i18n": {
+    "ru": "Читает значение по bind, отправляет setNumber с ключом из targetKey. Шаг, границы и подпись — параметры виджета.",
+    "en": "Reads the value from bind, sends setNumber with the key from targetKey. Step, borders and caption are widget parameters.",
+    "zh": "从bind读取值，使用来自targetKey的键发送setNumber。步骤、边框和标题是控件参数。"
+   },
+   "hint_i18n": {
+    "ru": "Для семизначных кодов карт, номеров и точных уставок, где ползунок неудобен.",
+    "en": "For seven-digit card codes, numbers and precise settings where the slider is inconvenient.",
+    "zh": "适用于滑块不方便的七位卡代码、数字和精确设置。"
+   }
   },
   {
    "id": "peak_meter",
@@ -1539,7 +1890,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Индикатор пиков",
+    "en": "Peak indicator",
+    "zh": "峰值指示器"
+   },
+   "purpose_i18n": {
+    "ru": "Показывает уровень и удерживает пик — мощность нагрева, ШИМ, ток.",
+    "en": "Shows the level and holds the peak - heating power, PWM, current.",
+    "zh": "显示电平并保持峰值 - 加热功率、PWM、电流。"
+   },
+   "how_i18n": {
+    "ru": "Сегментная шкала «светофор»: зелёная зона, жёлтая и красная. Красная метка с треугольником показывает удержанный пик; нажатие сбрасывает его.",
+    "en": "Segment scale “traffic light”: green zone, yellow and red. The red mark with a triangle shows a held peak; pressing it resets it.",
+    "zh": "分段比例“红绿灯”：绿色区域、黄色和红色。带三角形的红色标记表示保持峰值；按下它可以将其重置。"
+   },
+   "hint_i18n": {
+    "ru": "Покажи мощность 42 % и пик 87 % — видно, где был максимум.",
+    "en": "Show a power of 42% and a peak of 87% - you can see where the maximum was.",
+    "zh": "显示 42% 的功率和 87% 的峰值 - 您可以看到最大值在哪里。"
+   }
   },
   {
    "id": "pressure_arc",
@@ -1588,7 +1959,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Манометр (дуга с зонами)",
+    "en": "Pressure gauge (arc with zones)",
+    "zh": "压力表（弧形带区）"
+   },
+   "purpose_i18n": {
+    "ru": "Современная дуга 240° со светящейся дугой значения и числом в центре.",
+    "en": "A modern 240° arc with a glowing arc of value and a number in the center.",
+    "zh": "现代 240° 弧线，带有发光弧线和中心数字。"
+   }
   },
   {
    "id": "pressure_dial",
@@ -1637,7 +2018,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Манометр (циферблат 270°)",
+    "en": "Pressure gauge (270° dial)",
+    "zh": "压力表（270°表盘）"
+   },
+   "purpose_i18n": {
+    "ru": "Круглый промышленный манометр: циферблат 270°, цветные зоны, стрелка.",
+    "en": "Round industrial pressure gauge: 270° dial, colored zones, needle.",
+    "zh": "圆形工业压力表：270° 表盘、色区、指针。"
+   }
   },
   {
    "id": "pressure_led",
@@ -1686,7 +2077,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Манометр (цифровой LED)",
+    "en": "Pressure gauge (digital LED)",
+    "zh": "压力表（数字LED）"
+   },
+   "purpose_i18n": {
+    "ru": "Цифровой манометр: 7-сегментные цифры, сегментная шкала, пороги и статус.",
+    "en": "Digital pressure gauge: 7-segment numbers, segment scale, thresholds and status.",
+    "zh": "数字压力表：7段数字、段刻度、阈值和状态。"
+   }
   },
   {
    "id": "pressure_vacuum",
@@ -1735,7 +2136,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Манометр (вакуум, двойная шкала)",
+    "en": "Pressure gauge (vacuum, double scale)",
+    "zh": "压力表（真空、双刻度）"
+   },
+   "purpose_i18n": {
+    "ru": "Вакуумметр-манометр −1…9 бар с внешней шкалой бар и внутренней МПа.",
+    "en": "Vacuum gauge-pressure gauge −1...9 bar with external scale bar and internal MPa.",
+    "zh": "真空表-压力表 −1...9 bar，带外部刻度尺和内部 MPa。"
+   }
   },
   {
    "id": "programs_board",
@@ -1784,7 +2195,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Программы и очередь",
+    "en": "Programs and queue",
+    "zh": "程序和队列"
+   },
+   "purpose_i18n": {
+    "ru": "Живые программы из LittleFS: группы, карточки рецептов, очередь запуска и редактирование с планшета.",
+    "en": "Live programs from LittleFS: groups, recipe cards, launch queue and editing from the tablet.",
+    "zh": "LittleFS 的实时节目：分组、食谱卡、启动队列和从平板电脑进行编辑。"
+   }
   },
   {
    "id": "progress_bar",
@@ -1837,7 +2258,17 @@
    ],
    "example_source_blocks": [
     "hmi.web_power"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Прогресс",
+    "en": "Progress",
+    "zh": "进步"
+   },
+   "purpose_i18n": {
+    "ru": "Полоса прогресса с заголовком и процентом.",
+    "en": "Progress bar with title and percentage.",
+    "zh": "带有标题和百分比的进度条。"
+   }
   },
   {
    "id": "pump",
@@ -1900,7 +2331,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Насос",
+    "en": "Pump",
+    "zh": "泵"
+   },
+   "purpose_i18n": {
+    "ru": "Мнемоника насоса: рабочее колесо и поток показываются только при реальной работе.",
+    "en": "Pump mnemonic: impeller and flow are only shown during actual operation.",
+    "zh": "泵助记符：叶轮和流量仅在实际运行时显示。"
+   },
+   "how_i18n": {
+    "ru": "Состояние берётся из bind → scene.values[bind] (bool или число: >0 — работа); если bind пуст — из active/running/on/value. При заданном bind отсутствие ключа в живых данных даёт «НЕТ ДАННЫХ» без подстановки демо. Рабочее колесо вращается, поток в патрубках движется и подпись показывает «КАЧАЕТ» только при активном значении; числовое состояние (например, расход) показывается с unit/decimals; период вращения — spinSec.",
+    "en": "The state is taken from bind → scene.values[bind] (bool or number: >0 - work); if bind is empty - from active/running/on/value. With bind specified, the absence of a key in live data gives “NO DATA” without demo substitution. The impeller rotates, the flow in the nozzles moves and the signature shows “PUMPING” only when the value is active; numeric status (eg flow rate) is shown with unit/decimals; rotation period - spinSec.",
+    "zh": "状态取自bind → scene.values[bind]（布尔或数字：>0 - 工作）；如果绑定为空 - 来自活动/运行/开启/值。指定绑定后，实时数据中缺少密钥会导致“无数据”，而无需演示替换。仅当该值处于活动状态时，叶轮旋转，喷嘴中的流量移动并且签名显示“PUMPING”；数字状态（例如流量）以单位/小数显示；旋转周期 - spinSec。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь насос P1 и укажи bind на состояние работы (по умолчанию pump).",
+    "en": "Install pump P1 and set bind to the operating state (pump by default).",
+    "zh": "安装泵 P1 并将绑定设置为运行状态（默认为泵）。"
+   }
   },
   {
    "id": "segclock",
@@ -1967,7 +2418,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "7 сег Часы секунды большие",
+    "en": "7 seg Hours seconds large",
+    "zh": "7 段时秒大"
+   },
+   "purpose_i18n": {
+    "ru": "Часы на 7-сегментном табло; секунды — крупным блоком, без точек слева.",
+    "en": "Clock on a 7-segment display; seconds - in a large block, without dots on the left.",
+    "zh": "7 段显示器上的时钟；秒 - 在一个大块中，左侧没有点。"
+   },
+   "how_i18n": {
+    "ru": "В live показывают HH:MM и секунды сегментами из scene.values[bind] (time/deviceTime); секунды в общем ряду, того же размера. В редакторе и demo — локальные часы, без случайных чисел; в live без времени — «—».",
+    "en": "In live they show HH:MM and seconds in segments from scene.values[bind] (time/deviceTime); seconds in the general row, of the same size. In the editor and demo - local clocks, without random numbers; in live without time - “—”.",
+    "zh": "在现场，他们显示场景中的 HH:MM 和秒。values[bind] (time/deviceTime);秒在一般行中，大小相同。在编辑器和演示中 - 本地时钟，没有随机数；在没有时间的生活中——“——”。"
+   },
+   "hint_i18n": {
+    "ru": "Покажи 7-сегментные часы с крупными секундами.",
+    "en": "Show a 7-segment clock with large seconds.",
+    "zh": "显示带有大秒针的 7 段时钟。"
+   }
   },
   {
    "id": "segclock_small",
@@ -2016,7 +2487,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "7 сег Часы",
+    "en": "7 seg Clock",
+    "zh": "7段时钟"
+   },
+   "purpose_i18n": {
+    "ru": "показывает время: демонстрационное или настоящее с платы",
+    "en": "shows time: demo or real time from the board",
+    "zh": "显示时间：演示或来自板上的实时时间"
+   }
   },
   {
    "id": "select",
@@ -2084,7 +2565,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Выпадающий список",
+    "en": "Dropdown list",
+    "zh": "下拉列表"
+   },
+   "purpose_i18n": {
+    "ru": "Выбор режима из списка вариантов.",
+    "en": "Select a mode from a list of options.",
+    "zh": "从选项列表中选择一种模式。"
+   },
+   "how_i18n": {
+    "ru": "Строит варианты из params.options, живое значение читает из bind (targetKey || bind || name) и сопоставляет по значению, подписи или номеру. Выбор отправляет action mode с payload {key, value: index, index, label}; при action != mode value = значение выбранной опции. Пока значение неизвестно, показывается «—».",
+    "en": "Builds options from params.options, reads the live value from bind (targetKey || bind || name) and matches by value, signature or number. Select sends action mode with payload {key, value: index, index, label}; with action != mode value = the value of the selected option. While the value is unknown, “—” is shown.",
+    "zh": "从 params.options 构建选项，从绑定读取实时值（targetKey || 绑定 || 名称）并按值、签名或数字进行匹配。选择发送带有有效负载的操作模式{key, value:index,index,label}; with action != mode value = 所选选项的值。虽然该值未知，但显示“—”。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь выбор режима: bind — имя переменной, options — варианты (строка или объекты {label, value}).",
+    "en": "Set the mode selection: bind - variable name, options - options (string or objects {label, value}).",
+    "zh": "设置模式选择：bind - 变量名，options - 选项（字符串或对象{label, value}）。"
+   }
   },
   {
    "id": "settings_menu",
@@ -2133,7 +2634,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Меню настроек (список)",
+    "en": "Settings menu (list)",
+    "zh": "设置菜单（列表）"
+   },
+   "purpose_i18n": {
+    "ru": "Вертикальный список разделов настроек. Удобно как боковое меню на планшете или как список на смартфоне.",
+    "en": "Vertical list of settings sections. Convenient as a side menu on a tablet or as a list on a smartphone.",
+    "zh": "设置部分的垂直列表。作为平板电脑上的侧面菜单或智能手机上的列表，非常方便。"
+   }
   },
   {
    "id": "siren",
@@ -2194,7 +2705,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Сирена",
+    "en": "Siren",
+    "zh": "警笛"
+   },
+   "purpose_i18n": {
+    "ru": "Сирена/зуммер: волны расходятся только при реальном active из live-значения.",
+    "en": "Siren/buzzer: waves diverge only when real active from live value.",
+    "zh": "警报器/蜂鸣器：仅当实际活动值与实时值不同时，波形才会发散。"
+   },
+   "how_i18n": {
+    "ru": "props.bind (или legacy props.tag) → scene.values[bind]; active bool/число → «СИРЕНА» с волнами/«ТИШИНА». Без значения — «—», без случайной анимации.",
+    "en": "props.bind (or legacy props.tag) → scene.values[bind]; active bool/number → “SIREN” with waves/“SILENCE”. Without meaning - “—”, without random animation.",
+    "zh": "props.bind（或旧版 props.tag）→ scene.values[bind]; active 布尔/数字→“SIREN”与波浪/“SILENCE”。没有意义——“——”，没有随机动画。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь сирену по биту siren.",
+    "en": "Set the siren to siren.",
+    "zh": "将警报器设置为警报器。"
+   }
   },
   {
    "id": "slider",
@@ -2258,7 +2789,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Слайдер",
+    "en": "Slider",
+    "zh": "滑块"
+   },
+   "purpose_i18n": {
+    "ru": "Ползунок для числовой уставки с подписью, единицами и диапазоном.",
+    "en": "Slider for a numeric setting with label, units and range.",
+    "zh": "用于带有标签、单位和范围的数字设置的滑块。"
+   },
+   "how_i18n": {
+    "ru": "Читает значение из bind (fallback value), ограничивает min…max с шагом step и показывает его с единицей. При отпускании отправляет action setNumber (params.action) с payload {key: targetKey || bind, value}. Пока ползунок тянут, входящие значения не перебивают значение.",
+    "en": "Reads the value from bind (fallback value), limits min…max with step and displays it with one. When released, sends action setNumber(params.action) with payload {key: targetKey || bind, value}. As long as the slider is dragged, incoming values ​​do not overwhelm the value.",
+    "zh": "从绑定中读取值（后备值），用步长限制最小值…最大值并用 1 显示。释放后，发送带有负载 {key: targetKey || 的操作 setNumber(params.action)绑定，值}。只要拖动滑块，传入的值就不会压倒该值。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь слайдер уставки: bind — переменная уставки (например setpoint), min/max/step — диапазон.",
+    "en": "Set the set point slider: bind - set point variable (for example setpoint), min/max/step - range.",
+    "zh": "设置设定点滑块：绑定 - 设定点变量（例如设定点），最小/最大/步长 - 范围。"
+   }
   },
   {
    "id": "slider_control",
@@ -2332,7 +2883,27 @@
    ],
    "example_source_blocks": [
     "hmi.web_slider"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Ползунок",
+    "en": "Slider",
+    "zh": "滑块"
+   },
+   "purpose_i18n": {
+    "ru": "Универсальный ползунок значения с подписью, единицами и диапазоном.",
+    "en": "Universal value slider with label, units and range.",
+    "zh": "带有标签、单位和范围的通用值滑块。"
+   },
+   "how_i18n": {
+    "ru": "Показывает значение из bind, на отпускании отправляет action с payload value.",
+    "en": "Shows the value from bind, and upon release sends an action with payload value.",
+    "zh": "显示绑定的值，并在释放时发送带有有效负载值的操作。"
+   },
+   "hint_i18n": {
+    "ru": "Для яркости, скорости, громкости и любых числовых настроек.",
+    "en": "For brightness, speed, volume and any numeric settings.",
+    "zh": "用于亮度、速度、音量和任何数字设置。"
+   }
   },
   {
    "id": "status_lamp",
@@ -2420,7 +2991,17 @@
    ],
    "example_source_blocks": [
     "hmi.web_indicator"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Лампа состояния",
+    "en": "Status lamp",
+    "zh": "状态灯"
+   },
+   "purpose_i18n": {
+    "ru": "Показывает состояние вкл/выкл с подписью и цветом свечения.",
+    "en": "Shows on/off status with caption and glow color.",
+    "zh": "显示带有标题和发光颜色的开/关状态。"
+   }
   },
   {
    "id": "status_line",
@@ -2486,7 +3067,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Строка состояния",
+    "en": "Status bar",
+    "zh": "状态栏"
+   },
+   "purpose_i18n": {
+    "ru": "Одна строка состояния процесса: собирается из нескольких live-значений (шаблон с {ключами}) или из одного props.bind.",
+    "en": "One process status line: collected from several live values ​​(template with {keys}) or from one props.bind.",
+    "zh": "一个进程状态行：从多个实时值（带有 {keys} 的模板）或从一个 props.bind 收集。"
+   },
+   "how_i18n": {
+    "ru": "props.text — шаблон: «{status} · {programName} · {target} °C»; {ключ} берётся из scene.values (нет ключа — «—»). props.bind — один ключ. Цвет: tone/bindTone или auto по словам строки. В live-режиме статический текст без {ключей} не выводится (нейтральное «—»); нет данных — «—».",
+    "en": "props.text - template: \"{status} · {programName} · {target} °C\"; {key} is taken from scene.values ​​(no key - “—”). props.bind - one key. Color: tone/bindTone or auto according to the string. In live mode, static text without {keys} is not displayed (neutral “—”); no data - \"—\".",
+    "zh": "props.text - 模板：“{status} · {programName} · {target} °C”； {key}取自scene.values（无键 - “—”）。 props.bind - 一键。颜色：tone/bindTone 或根据字符串自动。在实时模式下，不显示不带{keys}的静态文本（中性“—”）；没有数据 - “—”。"
+   },
+   "hint_i18n": {
+    "ru": "Покажи готовность к пуску: программа, цель и время одной строкой.",
+    "en": "Show readiness for launch: program, goal and time in one line.",
+    "zh": "显示启动准备情况：计划、目标和时间写在一行中。"
+   }
   },
   {
    "id": "step_timeline",
@@ -2535,7 +3136,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Шкала этапов",
+    "en": "Stage scale",
+    "zh": "舞台规模"
+   },
+   "purpose_i18n": {
+    "ru": "Показывает последовательность этапов процесса и текущий активный этап.",
+    "en": "Shows the sequence of process steps and the currently active step.",
+    "zh": "显示流程步骤的顺序和当前活动的步骤。"
+   }
   },
   {
    "id": "tab_menu",
@@ -2584,7 +3195,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Меню (вкладки)",
+    "en": "Menu (tabs)",
+    "zh": "菜单（选项卡）"
+   },
+   "purpose_i18n": {
+    "ru": "Горизонтальное меню/вкладки разделов панели. На узком экране прокручивается по горизонтали.",
+    "en": "Horizontal menu/tabs of panel sections. Scrolls horizontally on a narrow screen.",
+    "zh": "面板部分的水平菜单/选项卡。在窄屏幕上水平滚动。"
+   }
   },
   {
    "id": "temperature_big",
@@ -2646,7 +3267,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Температура (крупная)",
+    "en": "Temperature (large)",
+    "zh": "温度（大）"
+   },
+   "purpose_i18n": {
+    "ru": "Крупное число температуры, как на панели оператора.",
+    "en": "Large temperature number, like on the operator panel.",
+    "zh": "大温度数字，如操作面板上的温度数字。"
+   },
+   "how_i18n": {
+    "ru": "Подпись ТЕМПЕРАТУРА, крупное число и °C.",
+    "en": "Signed TEMPERATURE, large number and °C.",
+    "zh": "标有温度、大数字和°C。"
+   },
+   "hint_i18n": {
+    "ru": "Покажи крупную температуру 22,2 °C.",
+    "en": "Show a large temperature of 22.2 °C.",
+    "zh": "显示22.2℃的大温度。"
+   }
   },
   {
    "id": "text",
@@ -2708,7 +3349,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Текст / заголовок",
+    "en": "Text/title",
+    "zh": "文字/标题"
+   },
+   "purpose_i18n": {
+    "ru": "Подпись или заголовок блока; статический текст или значение из scene.values по bind.",
+    "en": "Signature or block title; static text or value from scene.values ​​by bind.",
+    "zh": "签名或大标题；通过绑定从 scene.values 获取静态文本或值。"
+   },
+   "how_i18n": {
+    "ru": "props.text → props.title → props.value; при заданном bind показывает scene.values[bind]. Размер size: sm/md/lg/xl, цвет tone: normal/muted/accent/ok/warn/bad, выравнивание align: left/center/right. В live без значения — тире, в редакторе — props.",
+    "en": "props.text → props.title → props.value; when bind is specified, it shows scene.values[bind]. Size size: sm/md/lg/xl, color tone: normal/muted/accent/ok/warn/bad, alignment align: left/center/right. In live, without meaning - dash, in the editor - props.",
+    "zh": "props.text → props.title → props.value;当指定bind时，它显示scene.values[bind]。尺寸大小：sm/md/lg/xl，色调：正常/静音/重音/ok/警告/坏，对齐对齐：左/中/右。在现场，没有意义 - 破折号，在编辑器 - 道具。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь заголовок «Линия №1» или привяжи подпись к значению через bind.",
+    "en": "Set the title “Line No. 1” or bind the signature to the value using bind.",
+    "zh": "设置标题“Line No. 1”或使用bind 将签名绑定到值。"
+   }
   },
   {
    "id": "text_card",
@@ -2771,7 +3432,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Текст (плашка)",
+    "en": "Text (die)",
+    "zh": "文字（死）"
+   },
+   "purpose_i18n": {
+    "ru": "Текст, статус или режим в плашке: статическая подпись или значение из scene.values по bind.",
+    "en": "Text, status or mode in the box: static signature or value from scene.values ​​by bind.",
+    "zh": "框中的文本、状态或模式：通过绑定来自 scene.values 的静态签名或值。"
+   },
+   "how_i18n": {
+    "ru": "props.text → props.value → props.title; при заданном bind показывает scene.values[bind]. orientation: vertical/horizontal; card — плашка, background — её заливка; tone: normal/muted/accent/ok/warn/bad. В live без значения — тире, в редакторе — props.",
+    "en": "props.text → props.value → props.title; when bind is specified, it shows scene.values[bind]. orientation: vertical/horizontal; card — die, background — its fill; tone: normal/muted/accent/ok/warn/bad. In live, without meaning - dash, in the editor - props.",
+    "zh": "props.text → props.value → props.title;当指定bind时，它显示scene.values[bind]。方向：垂直/水平；卡片 — 骰子，背景 — 填充；语气：正常/静音/重音/好/警告/坏。在现场，没有意义 - 破折号，在编辑器 - 道具。"
+   },
+   "hint_i18n": {
+    "ru": "Покажи текст «Ожидание» в вертикальной плашке или привяжи статус к значению через bind.",
+    "en": "Show the text “Waiting” in a vertical bar or bind the status to a value using bind.",
+    "zh": "在垂直栏中显示文本“等待”或使用绑定将状态绑定到值。"
+   }
   },
   {
    "id": "theme_switch",
@@ -2820,7 +3501,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Тема оформления",
+    "en": "Theme",
+    "zh": "主题"
+   },
+   "purpose_i18n": {
+    "ru": "Оператор выбирает тему пульта: LUMA-1, VECTRA-9, KIBER-7 или QUBIT-11. Выбор хранится на устройстве и не меняет panel.json.",
+    "en": "The operator selects the console theme: LUMA-1, VECTRA-9, KIBER-7 or QUBIT-11. The selection is stored on the device and does not change panel.json.",
+    "zh": "操作员选择控制台主题：LUMA-1、VECTRA-9、KIBER-7 或 QUBIT-11。选择存储在设备上并且不会更改 panel.json。"
+   }
   },
   {
    "id": "thermometer",
@@ -2869,7 +3560,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Термометр (столбик)",
+    "en": "Thermometer (bar)",
+    "zh": "温度计（巴）"
+   },
+   "purpose_i18n": {
+    "ru": "Вертикальный термометр с заполнением и числовым значением.",
+    "en": "Vertical thermometer with filling and numerical value.",
+    "zh": "带填充和数值的立式温度计。"
+   }
   },
   {
    "id": "toggle-universal",
@@ -2958,7 +3659,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Тумблер Universal",
+    "en": "Toggle switch Universal",
+    "zh": "拨动开关 通用"
+   },
+   "purpose_i18n": {
+    "ru": "Плитка из нескольких независимых булевых тумблеров с подписью справа от каждого.",
+    "en": "A tile of several independent Boolean toggle switches with a signature to the right of each.",
+    "zh": "由多个独立的布尔切换开关组成的图块，每个开关的右侧都有一个签名。"
+   },
+   "how_i18n": {
+    "ru": "Каждый пункт items[] — отдельный булев ключ существующего блока hmi.web_switch схемы FBD. В live режиме состояние читается из scene.values или scene.liveValues по key каждого пункта; клик отправляет action=set с payload {key, value: 0|1}. Режим редактирования показывает value пункта и не отправляет команды. Количество пунктов — items.length; количество по горизонтали задаёт columns с автоматическим уменьшением на узкой плите.",
+    "en": "Each items[] item is a separate Boolean key of the existing hmi.web_switch block of the FBD circuit. In live mode, the state is read from scene.values ​​or scene.liveValues ​​by key of each item; the click sends action=set with payload {key, value: 0|1}. Edit mode shows the value of the item and does not send commands. Number of items - items.length; the horizontal amount is set by columns with automatic reduction on a narrow slab.",
+    "zh": "每个 items[] 项都是 FBD 电路的现有 hmi.web_switch 块的单独布尔键。 live模式下，通过每个item的key从scene.values或scene.liveValues中读取状态；点击发送带有负载 {key, value: 0|1} 的 action=set 。编辑模式显示项目的值并且不发送命令。项目数量 - items.length；水平量由在窄板上自动缩小的柱子设定。"
+   },
+   "hint_i18n": {
+    "ru": "Добавь на панель плитку тумблеров и выбери ключи существующих Веб-переключателей схемы.",
+    "en": "Add a toggle tile to the panel and select the keys of the scheme's existing Web switches.",
+    "zh": "将切换图块添加到面板并选择方案现有 Web 开关的按键。"
+   }
   },
   {
    "id": "trend_chart",
@@ -3019,7 +3740,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Живой график",
+    "en": "Live chart",
+    "zh": "实时图表"
+   },
+   "purpose_i18n": {
+    "ru": "Строит скользящий график значения, цели и полос работы нагревателя по живым сообщениям панели.",
+    "en": "Builds a sliding graph of the value, target and heater operation bars based on live panel messages.",
+    "zh": "根据实时面板消息构建值、目标和加热器操作条的滑动图。"
+   },
+   "how_i18n": {
+    "ru": "Привяжите value к измерению, referenceKey к уставке, heatingKey к булеву сигналу нагрева. История хранится в браузере и не расходует память платы.",
+    "en": "Bind value to the measurement, referenceKey to the setpoint, heatingKey to the heating boolean signal. The history is stored in the browser and does not consume board memory.",
+    "zh": "将值绑定到测量，将referenceKey绑定到设定点，将heatingKey绑定到加热布尔信号。历史记录存储在浏览器中，不消耗主板内存。"
+   },
+   "hint_i18n": {
+    "ru": "Оранжевая линия — измерение, синяя пунктирная — цель, оранжевые полосы — нагреватель включён.",
+    "en": "Orange line—measurement, blue dotted line—target, orange stripes—heater on.",
+    "zh": "橙色线—测量，蓝色虚线—目标，橙色条纹—加热器打开。"
+   }
   },
   {
    "id": "value_meter",
@@ -3076,7 +3817,17 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Шкала значения",
+    "en": "Value scale",
+    "zh": "价值尺度"
+   },
+   "purpose_i18n": {
+    "ru": "Показывает числовое значение и прогресс-шкалу в диапазоне.",
+    "en": "Shows a numerical value and a progress bar within a range.",
+    "zh": "显示一定范围内的数值和进度条。"
+   }
   },
   {
    "id": "valve",
@@ -3140,7 +3891,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Клапан",
+    "en": "Valve",
+    "zh": "阀门"
+   },
+   "purpose_i18n": {
+    "ru": "Мнемоника клапана: открыт — зелёный с потоком, закрыт — красный; состояние только из реальных данных.",
+    "en": "Valve mnemonic: open - green with flow, closed - red; state only from real data.",
+    "zh": "阀门助记符：打开-绿色有流量，关闭-红色；仅根据真实数据进行说明。"
+   },
+   "how_i18n": {
+    "ru": "Состояние берётся из bind → scene.values[bind] (bool: открыт/закрыт; число: положение min…max); если bind пуст — из active/running/on/value. При заданном bind отсутствие ключа в живых данных даёт «НЕТ ДАННЫХ» (не красный «ЗАКРЫТ»). Поток в трубе и зелёная подсветка включаются только при открытом клапане. Числовое положение показывает подпись «ЗАКРЫТ / ЧАСТИЧНО / ОТКРЫТ», значение с unit/decimals и поворачивает маховик.",
+    "en": "The state is taken from bind → scene.values[bind] (bool: open/closed; number: position min…max); if bind is empty - from active/running/on/value. With bind specified, the absence of a key in live data gives \"NO DATA\" (not red \"CLOSED\"). The flow in the pipe and the green light turn on only when the valve is open. The numeric position shows the label \"CLOSED/PARTIALLY/OPEN\", the value with unit/decimals and turns the handwheel.",
+    "zh": "状态取自bind→scene.values[bind]（bool：打开/关闭；number：位置最小值…最大值）；如果绑定为空 - 来自活动/运行/开启/值。指定绑定后，实时数据中缺少密钥会给出“NO DATA”（不是红色“CLOSED”）。仅当阀门打开时，管道中的流动和绿灯才会亮起。数字位置显示标签“关闭/部分/打开”，带有单位/小数的值并转动手轮。"
+   },
+   "hint_i18n": {
+    "ru": "Поставь клапан V1 и укажи bind на состояние (по умолчанию valve: bool или положение 0…100).",
+    "en": "Place valve V1 and set bind to the state (by default valve: bool or position 0...100).",
+    "zh": "放置阀门 V1 并将绑定设置为状态（默认阀门：布尔值或位置 0...100）。"
+   }
   },
   {
    "id": "weather_icon",
@@ -3203,7 +3974,27 @@
    },
    "examples_count": 0,
    "example_slugs": [],
-   "example_source_blocks": []
+   "example_source_blocks": [],
+   "name_i18n": {
+    "ru": "Погода (иконка по коду)",
+    "en": "Weather (icon by code)",
+    "zh": "天气（代码图标）"
+   },
+   "purpose_i18n": {
+    "ru": "Показывает одну иконку погоды по числовой команде 1…14: контур SiaPogoda или авторский эмодзи.",
+    "en": "Shows one weather icon based on the numeric command 1...14: SiaPogoda outline or custom emoji.",
+    "zh": "根据数字命令 1...14 显示一个天气图标：SiaPogoda 轮廓或自定义表情符号。"
+   },
+   "how_i18n": {
+    "ru": "Число команды задаёт виджет-источник (например, hmi.weather_icon или выход CTU). В наборе SiaPogoda — 12 штатных контурных иконок и 2 добавленных контура; в наборе «Мои» — 10 эмодзи из черновика и 4 добавленных.",
+    "en": "The command number specifies the source widget (for example, hmi.weather_icon or CTU output). The SiaPogoda set includes 12 standard outline icons and 2 added outlines; The “Mine” set contains 10 emoji from the draft and 4 added.",
+    "zh": "命令编号指定源控件（例如，hmi.weather_icon 或 CTU 输出）。 SiaPogoda 集包括 12 个标准轮廓图标和 2 个附加轮廓； “我的”集包含草稿中的 10 个表情符号和添加的 4 个表情符号。"
+   },
+   "hint_i18n": {
+    "ru": "Подай на вход value команду 10 — покажется гроза; 0 или число вне 1…14 — состояние «нет команды».",
+    "en": "Give the command 10 to the value input and a thunderstorm will appear; 0 or a number outside 1...14 — “no command” state.",
+    "zh": "输入数值输入命令10，就会出现雷雨； 0 或 1...14 之外的数字 — “无命令”状态。"
+   }
   },
   {
    "id": "web_header",
@@ -3321,7 +4112,17 @@
    ],
    "example_source_blocks": [
     "hmi.web_header"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Веб-шапка",
+    "en": "Web header",
+    "zh": "网页标题"
+   },
+   "purpose_i18n": {
+    "ru": "Системная шапка панели: заголовок, статус связи, часы и индикаторы режимов.",
+    "en": "System panel header: title, communication status, clock and mode indicators.",
+    "zh": "系统面板标题：标题、通信状态、时钟和模式指示器。"
+   }
   },
   {
    "id": "wifi_setup",
@@ -3384,7 +4185,27 @@
    ],
    "example_source_blocks": [
     "net.wifi"
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Настройка Wi-Fi",
+    "en": "Wi-Fi setup",
+    "zh": "无线网络设置"
+   },
+   "purpose_i18n": {
+    "ru": "Ввод SSID и пароля домашней сети прямо с телефона. Пароль сохраняется в NVS платы, в прошивке его нет.",
+    "en": "Enter your home network SSID and password directly from your phone. The password is stored in the board's NVS; it is not in the firmware.",
+    "zh": "直接从手机输入您的家庭网络 SSID 和密码。密码存储在板卡的NVS中；它不在固件中。"
+   },
+   "how_i18n": {
+    "ru": "Поля SSID и пароля + «Сохранить»/«Забыть сеть»; отправляет action wifi.save с payload ssid/pass.",
+    "en": "SSID and password fields + “Save”/“Forget network”; sends action wifi.save with payload ssid/pass.",
+    "zh": "SSID和密码字段+“保存”/“忘记网络”；发送带有有效负载 ssid/pass 的操作 wifi.save。"
+   },
+   "hint_i18n": {
+    "ru": "Если домашняя сеть недоступна, плата поднимает резервную точку доступа; её имя приходит с блока WiFi STA/AP и видно на экране.",
+    "en": "If the home network is unavailable, the card raises a backup access point; its name comes from the WiFi STA/AP block and is visible on the screen.",
+    "zh": "如果家庭网络不可用，该卡会启动一个备份接入点；它的名称来自 WiFi STA/AP 块，并且在屏幕上可见。"
+   }
   }
  ],
  "tree": [
@@ -3399,7 +4220,12 @@
       "theme_switch",
       "web_header",
       "wifi_setup"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Веб-оболочка и сеть",
+      "en": "Web shell and network",
+      "zh": "Web shell 和网络"
+     }
     },
     {
      "name": "Навигация и меню",
@@ -3407,7 +4233,12 @@
      "widget_ids": [
       "settings_menu",
       "tab_menu"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Навигация и меню",
+      "en": "Navigation and menu",
+      "zh": "导航和菜单"
+     }
     },
     {
      "name": "Разметка и текст",
@@ -3415,9 +4246,19 @@
      "widget_ids": [
       "text",
       "text_card"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Разметка и текст",
+      "en": "Markup and text",
+      "zh": "标记和文本"
+     }
     }
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Оболочка, навигация и сеть",
+    "en": "Shell, navigation and network",
+    "zh": "外壳、导航和网络"
+   }
   },
   {
    "name": "Управление и ввод",
@@ -3430,7 +4271,12 @@
       "action_button",
       "estop",
       "nav_button"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Команды и аварийный останов",
+      "en": "Commands and emergency stop",
+      "zh": "命令和紧急停止"
+     }
     },
     {
      "name": "Переключатели и режимы",
@@ -3438,7 +4284,12 @@
      "widget_ids": [
       "mode_selector",
       "toggle-universal"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Переключатели и режимы",
+      "en": "Switches and Modes",
+      "zh": "开关和模式"
+     }
     },
     {
      "name": "Уставки, регуляторы и числовой ввод",
@@ -3448,9 +4299,19 @@
       "select",
       "slider",
       "slider_control"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Уставки, регуляторы и числовой ввод",
+      "en": "Setpoints, Controllers and Numerical Input",
+      "zh": "设定点、控制器和数字输入"
+     }
     }
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Управление и ввод",
+    "en": "Control and input",
+    "zh": "控制与输入"
+   }
   },
   {
    "name": "Приборы и измерения",
@@ -3462,7 +4323,12 @@
      "widget_ids": [
       "temperature_big",
       "thermometer"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Температура",
+      "en": "Temperature",
+      "zh": "温度"
+     }
     },
     {
      "name": "Давление и вакуум",
@@ -3472,7 +4338,12 @@
       "pressure_dial",
       "pressure_led",
       "pressure_vacuum"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Давление и вакуум",
+      "en": "Pressure and vacuum",
+      "zh": "压力和真空"
+     }
     },
     {
      "name": "Шкалы, указатели и прогресс",
@@ -3482,23 +4353,43 @@
       "peak_meter",
       "progress_bar",
       "value_meter"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Шкалы, указатели и прогресс",
+      "en": "Scales, pointers and progress",
+      "zh": "刻度、指针和进度"
+     }
     },
     {
      "name": "Значения и цифровые табло",
      "count": 1,
      "widget_ids": [
       "info_value"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Значения и цифровые табло",
+      "en": "Values ​​and digital displays",
+      "zh": "数值及数字显示"
+     }
     },
     {
      "name": "Графики и анализ сигнала",
      "count": 1,
      "widget_ids": [
       "trend_chart"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Графики и анализ сигнала",
+      "en": "Graphs and signal analysis",
+      "zh": "图表和信号分析"
+     }
     }
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Приборы и измерения",
+    "en": "Instruments and measurements",
+    "zh": "仪器和测量"
+   }
   },
   {
    "name": "Индикация и сигнализация",
@@ -3510,7 +4401,12 @@
      "widget_ids": [
       "alarm",
       "siren"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Аварии и звук",
+      "en": "Accidents and sound",
+      "zh": "事故与声音"
+     }
     },
     {
      "name": "Лампы и состояния",
@@ -3519,7 +4415,12 @@
       "status_lamp",
       "status_line",
       "weather_icon"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Лампы и состояния",
+      "en": "Lamps and states",
+      "zh": "灯和状态"
+     }
     },
     {
      "name": "Табло и матрицы",
@@ -3527,9 +4428,19 @@
      "widget_ids": [
       "lcd16",
       "matrix_64x8"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Табло и матрицы",
+      "en": "Scoreboards and matrices",
+      "zh": "记分板和矩阵"
+     }
     }
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Индикация и сигнализация",
+    "en": "Indication and alarm",
+    "zh": "指示及报警"
+   }
   },
   {
    "name": "Время, программы и этапы",
@@ -3540,14 +4451,24 @@
      "count": 1,
      "widget_ids": [
       "programs_board"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Программы и рецепты",
+      "en": "Programs and recipes",
+      "zh": "程序和食谱"
+     }
     },
     {
      "name": "Этапы и шаги",
      "count": 1,
      "widget_ids": [
       "step_timeline"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Этапы и шаги",
+      "en": "Stages and steps",
+      "zh": "阶段和步骤"
+     }
     },
     {
      "name": "Часы",
@@ -3555,9 +4476,19 @@
      "widget_ids": [
       "segclock",
       "segclock_small"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Часы",
+      "en": "Watch",
+      "zh": "手表"
+     }
     }
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Время, программы и этапы",
+    "en": "Time, programs and stages",
+    "zh": "时间、节目及阶段"
+   }
   },
   {
    "name": "Данные, журналы и настройки",
@@ -3569,7 +4500,12 @@
      "widget_ids": [
       "firmware_version",
       "json_view"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Журналы и диагностика",
+      "en": "Logs and diagnostics",
+      "zh": "日志和诊断"
+     }
     },
     {
      "name": "Таблицы и списки",
@@ -3577,7 +4513,12 @@
      "widget_ids": [
       "hmi_list",
       "hmi_table"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Таблицы и списки",
+      "en": "Tables and lists",
+      "zh": "表格和列表"
+     }
     },
     {
      "name": "Формы и настройки",
@@ -3585,9 +4526,19 @@
      "widget_ids": [
       "hmi_form",
       "hmi_settings"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Формы и настройки",
+      "en": "Forms and settings",
+      "zh": "表格和设置"
+     }
     }
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Данные, журналы и настройки",
+    "en": "Data, logs and settings",
+    "zh": "数据、日志和设置"
+   }
   },
   {
    "name": "Оборудование, стенды и мнемосхемы",
@@ -3601,14 +4552,24 @@
       "motor",
       "pump",
       "valve"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Исполнительные механизмы",
+      "en": "Actuators",
+      "zh": "执行器"
+     }
     },
     {
      "name": "Технологические объекты",
      "count": 1,
      "widget_ids": [
       "incubator"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Технологические объекты",
+      "en": "Technological objects",
+      "zh": "技术对象"
+     }
     },
     {
      "name": "Настройки оборудования и стенды",
@@ -3617,9 +4578,19 @@
       "autoclave_settings",
       "bench_panel",
       "matrix_probe_settings"
-     ]
+     ],
+     "name_i18n": {
+      "ru": "Настройки оборудования и стенды",
+      "en": "Equipment settings and stands",
+      "zh": "设备设置及展位"
+     }
     }
-   ]
+   ],
+   "name_i18n": {
+    "ru": "Оборудование, стенды и мнемосхемы",
+    "en": "Equipment, stands and mimic diagrams",
+    "zh": "设备、支架和模拟图"
+   }
   }
  ]
 }

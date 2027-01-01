@@ -51,6 +51,9 @@ EXAMPLES = os.path.join(PROJECT, "Projects", "SiaPlc-STANDART-Projects", "exampl
 # Это не автоматическое сканирование всех папок: User_DEMO и тестовые дубли
 # никогда не попадают в публичный список.
 USER_EXAMPLES_SOURCE = os.path.join(PROJECT, "content", "user-examples.json")
+# EN/ZH-строки каталога HMI-виджетов. Источник — виджеты остаются русскими;
+# переводы подключаются к name/purpose/how/hint и таксономии при сборке.
+WIDGET_I18N = os.path.join(PROJECT, "content", "widgets-i18n.json")
 
 VERSION = "3.1.0"
 LICENSE = ("MIT License · Copyright (c) 2026 Elena Me · SiaPLC-Atlas (SiaGlobe, SiaPLC) · "
@@ -692,6 +695,12 @@ def build_widgets():
     items = []
     raw_files = []
     fallback_langs = ["en", "zh"]
+    widget_i18n = {}
+    if os.path.isfile(WIDGET_I18N):
+        try:
+            widget_i18n = load_json(WIDGET_I18N).get("strings") or {}
+        except (ValueError, OSError) as error:
+            problem("HMI: битый content/widgets-i18n.json: " + str(error))
     missing_images = []
     # Утверждённая Капитаном функциональная таксономия HMI (8 категорий, 28 подразделов).
     # Физические папки и оба поля widget.json обязаны совпадать с этим справочником.
@@ -769,7 +778,7 @@ def build_widgets():
             }
         if image_fields["image_status"] != "ready":
             missing_images.append(wid)
-        items.append({
+        widget_item = {
             "id": wid,
             "name": doc.get("name") or wid,
             "purpose": doc.get("purpose") or "",
@@ -791,7 +800,13 @@ def build_widgets():
             "source_program": "SiaPLC-HMI-Mini",
             "source_version": HMI_VERSION,
             "translation": {"complete": False, "fallback_to_ru": fallback_langs, "available_languages": ["ru"]},
-        })
+        }
+        for field in ("name", "purpose", "how", "hint"):
+            source = str(widget_item.get(field) or "").strip()
+            translated = widget_i18n.get(source) or {}
+            if source and translated.get("en") and translated.get("zh"):
+                widget_item[field + "_i18n"] = {"ru": source, "en": translated["en"], "zh": translated["zh"]}
+        items.append(widget_item)
     items.sort(key=lambda entry: entry["id"])
     tree = []
     for category_def in category_defs:
@@ -802,13 +817,21 @@ def build_widgets():
             sub = str(group_def.get("name", ""))
             ids = [item["id"] for item in items if item.get("tree_path", [])[:2] == [top, sub]]
             if ids:
-                groups.append({"name": sub, "count": len(ids), "widget_ids": ids})
+                group_out = {"name": sub, "count": len(ids), "widget_ids": ids}
+                group_tr = widget_i18n.get(sub) or {}
+                if group_tr.get("en") and group_tr.get("zh"):
+                    group_out["name_i18n"] = {"ru": sub, "en": group_tr["en"], "zh": group_tr["zh"]}
+                groups.append(group_out)
             else:
                 problem(f"HMI: утверждённый подраздел {top} / {sub} пуст — нулевые категории запрещены")
         if not top_ids:
             problem(f"HMI: утверждённая категория {top} пуста — нулевые категории запрещены")
             continue
-        tree.append({"name": top, "count": len(top_ids), "groups": groups})
+        top_out = {"name": top, "count": len(top_ids), "groups": groups}
+        top_tr = widget_i18n.get(top) or {}
+        if top_tr.get("en") and top_tr.get("zh"):
+            top_out["name_i18n"] = {"ru": top, "en": top_tr["en"], "zh": top_tr["zh"]}
+        tree.append(top_out)
     return {
         "meta": {
             **meta("widgets", t("Виджеты", "Widgets", "组件"),
@@ -821,7 +844,9 @@ def build_widgets():
             "image_ready_widgets": len(items) - len(missing_images),
             "image_missing_widgets": len(missing_images),
             "missing_images": missing_images,
-            "translations_ru_only": True,
+            "translations_ru_only": not bool(widget_i18n),
+            "translations": ["ru", "en", "zh"] if widget_i18n else ["ru"],
+            "translations_complete": bool(widget_i18n),
             "freshness": "snapshot",
             "built_at": BUILT_AT,
             "image_policy": "только canonical Standards/widgets/.../preview.png; старые сайтовые preview не используются",
@@ -868,16 +893,36 @@ def load_topic_standards():
             problem("стандарт " + meta_key + ": нет items[0]", warning=True)
             continue
         item = items[0]
-        parts = [{"title": str(part.get("title") or ""), "sections": len(part.get("sections") or [])}
-                 for part in (item.get("parts") or []) if isinstance(part, dict)]
+        local = doc.get("i18n") or {}
+        localized = {"ru": doc}
+        for code in ("en", "zh"):
+            if isinstance(local.get(code), dict):
+                localized[code] = local[code]
+        def text_map(field):
+            return {code: str(localized.get(code, {}).get(field) or doc.get(field) or "")
+                    for code in ("ru", "en", "zh")}
+        ru_parts = [part for part in (item.get("parts") or []) if isinstance(part, dict)]
+        parts = []
+        for index, part in enumerate(ru_parts):
+            titles = {"ru": str(part.get("title") or "")}
+            for code in ("en", "zh"):
+                tx = ((localized.get(code, {}).get("items") or [{}])[0].get("parts") or [])
+                titles[code] = str(tx[index].get("title") or "") if index < len(tx) and isinstance(tx[index], dict) else titles["ru"]
+            parts.append({"title": titles, "sections": len(part.get("sections") or [])})
+        item_title = {code: str(((localized.get(code, {}).get("items") or [{}])[0]).get("title") or item.get("title") or "")
+                      for code in ("ru", "en", "zh")}
+        item_summary = {code: str(((localized.get(code, {}).get("items") or [{}])[0]).get("summary") or item.get("summary") or "")
+                        for code in ("ru", "en", "zh")}
+        item_status = {code: str(((localized.get(code, {}).get("items") or [{}])[0]).get("status") or item.get("status") or "")
+                       for code in ("ru", "en", "zh")}
         out.append({
             "id": topic_id,
             "code": str(item.get("code") or doc.get("code") or ""),
             "schema": str(doc.get("schema") or ""),
-            "title": str(item.get("title") or doc.get("title") or ""),
-            "summary": str(item.get("summary") or ""),
-            "intro": str(doc.get("intro") or ""),
-            "status": str(item.get("status") or doc.get("status") or ""),
+            "title": item_title,
+            "summary": item_summary,
+            "intro": text_map("intro"),
+            "status": item_status,
             "updated": str(item.get("updated") or doc.get("updated") or ""),
             "url": url,
             "parts": parts,
@@ -889,19 +934,19 @@ def load_topic_standards():
 
 def build_standards():
     parts_spec = [
-        ("passports", "Паспорта", os.path.relpath(PASSPORTS, FBD), "Что делает блок: порты, параметры, кодогенерация."),
-        ("templates", "Шаблоны кода", os.path.relpath(TEMPLATES, FBD), "Реальные .tpl из Codegen/Templates."),
-        ("widgets", "Виджеты HMI", os.path.relpath(WIDGETS, HMI), "Master-каталог Standards/widgets программы HMI."),
-        ("boards", "Платы", os.path.relpath(os.path.join(FBD, "Standards", "Boards"), FBD), "Платы и цели из FBD."),
-        ("panel_templates", "Шаблоны панели", os.path.relpath(os.path.join(FBD, "Standards", "panel_templates"), FBD), "Шаблоны панели FBD."),
-        ("targets", "Цели сборки", os.path.relpath(os.path.join(FBD, "Standards", "Targets"), FBD), "Цели сборки FBD."),
-        ("i18n", "Переводы", os.path.relpath(I18N_DIR, FBD), "Файлы языков паспортов."),
+        ("passports", t("Паспорта", "Passports", "护照"), os.path.relpath(PASSPORTS, FBD), t("Что делает блок: порты, параметры, кодогенерация.", "What the block does: ports, parameters, code generation.", "模块功能：端口、参数、代码生成。")),
+        ("templates", t("Шаблоны кода", "Code templates", "代码模板"), os.path.relpath(TEMPLATES, FBD), t("Реальные .tpl из Codegen/Templates.", "Real .tpl files from Codegen/Templates.", "来自 Codegen/Templates 的真实 .tpl 文件。")),
+        ("widgets", t("Виджеты HMI", "HMI widgets", "HMI 控件"), os.path.relpath(WIDGETS, HMI), t("Master-каталог Standards/widgets программы HMI.", "Master catalogue Standards/widgets of the HMI program.", "HMI 程序的 Standards/widgets 主目录。")),
+        ("boards", t("Платы", "Boards", "开发板"), os.path.relpath(os.path.join(FBD, "Standards", "Boards"), FBD), t("Платы и цели из FBD.", "Boards and targets from FBD.", "来自 FBD 的开发板与目标。")),
+        ("panel_templates", t("Шаблоны панели", "Panel templates", "面板模板"), os.path.relpath(os.path.join(FBD, "Standards", "panel_templates"), FBD), t("Шаблоны панели FBD.", "FBD panel templates.", "FBD 面板模板。")),
+        ("targets", t("Цели сборки", "Build targets", "构建目标"), os.path.relpath(os.path.join(FBD, "Standards", "Targets"), FBD), t("Цели сборки FBD.", "FBD build targets.", "FBD 构建目标。")),
+        ("i18n", t("Переводы", "Translations", "翻译"), os.path.relpath(I18N_DIR, FBD), t("Файлы языков паспортов.", "Passport language files.", "护照语言文件。")),
     ]
     parts = []
     for pid, title, folder, purpose in parts_spec:
         root = HMI if pid == "widgets" else FBD
         count = count_files(os.path.join(root, folder))
-        parts.append({"id": pid, "title": title, "count": count, "purpose": t(purpose)})
+        parts.append({"id": pid, "title": title, "count": count, "purpose": purpose})
     total = sum(part["count"] for part in parts)
     return {
         "meta": {
