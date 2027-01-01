@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using SiaGlobe.UI.Kit;
 using SiaGlobe.UI.Kit.Controls;
 using SiaGlobe.UI.Kit.Theming;
+using SiaGlobe.UI.Kit.Updates;
 using SiaGlobe.UI.Kit.Windows;
 using SiaPLC.FbdMini.Controls;
 using SiaPLC.FbdMini.Services;
@@ -157,6 +158,7 @@ public sealed class MainWindow : SiaShellWindow
         body.Children.Add(statusBar);
         Body = body;
         StatusChanged += OnShellStatusChanged;
+        if (Runtime.Host is AtlasProgramHost atlasHost) atlasHost.UpdateLaunchIssue += OnUpdateLaunchIssue;
 
         _lastTheme = runtime.State.ThemeId;
         _lastLanguage = runtime.State.Language;
@@ -181,6 +183,7 @@ public sealed class MainWindow : SiaShellWindow
         {
             _networkTimer.Stop();
             _privacyToggle.Dispose();
+            if (Runtime.Host is AtlasProgramHost atlasHost) atlasHost.UpdateLaunchIssue -= OnUpdateLaunchIssue;
             NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
             NetworkChange.NetworkAvailabilityChanged -= OnNetworkChanged;
         };
@@ -203,6 +206,13 @@ public sealed class MainWindow : SiaShellWindow
             _statusCenterText.Text = message;
         else
             Dispatcher.UIThread.Post(() => _statusCenterText.Text = message);
+    }
+
+    private void OnUpdateLaunchIssue(SiaSetupLaunchResult launch)
+    {
+        void Show() => _ = SiaUpdateNoticeWindow.ShowAsync(this, Runtime, launch);
+        if (Dispatcher.UIThread.CheckAccess()) Show();
+        else Dispatcher.UIThread.Post(Show);
     }
 
     public void OpenSettings(string _ = "") => ShowSettings();

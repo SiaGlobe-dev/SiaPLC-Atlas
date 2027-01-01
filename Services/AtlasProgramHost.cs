@@ -7,6 +7,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SiaGlobe.UI.Kit.Contracts;
+using SiaGlobe.UI.Kit.Updates;
+using SiaGlobe.UI.Kit.Windows;
 
 namespace SiaPLCAtlas.Services;
 
@@ -56,29 +58,18 @@ public sealed class AtlasProgramHost : ISiaProgramHost
 
     public void WriteLog(string message) => FileLogger.Write(message);
 
-    /// <summary>Штатная кнопка ICON-001 открывает SiaSetup-SiaPLC.exe из папки основного комплекта.</summary>
+    /// <summary>Возвращает результат неудачного запуска установщика окну, чтобы оно показало предупреждение Kit.</summary>
+    public event Action<SiaSetupLaunchResult>? UpdateLaunchIssue;
+
+    /// <summary>Штатная кнопка ICON-001 открывает именной установщик Core-SiaPLC-Applications из родительской папки.</summary>
     public string? ExecuteCommand(string command)
     {
         if (command != SiaBuiltInCommands.UpdatesCheck) return null;
-        try
-        {
-            var appDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
-            var installDir = Directory.GetParent(appDir)?.FullName ?? appDir;
-            string setup = Path.Combine(installDir, "SiaSetup-SiaPLC.exe");
-            if (!File.Exists(setup)) return GetText("status.updater_missing");
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = setup,
-                WorkingDirectory = installDir,
-                UseShellExecute = true,
-            });
-            return GetText("status.updater_started");
-        }
-        catch (Exception error)
-        {
-            FileLogger.Write("SiaSetup не запущен: " + error.Message);
-            return FormatText("status.updater_failed", error.Message);
-        }
+        SiaSetupLaunchResult launch = SiaSetupLauncher.TryLaunch(
+            AppContext.BaseDirectory, "SiaSetup-Core-SiaPLC-Applications.exe", message => FileLogger.Write("SiaSetup: " + message));
+        if (launch.Started) return GetText("status.updater_started");
+        UpdateLaunchIssue?.Invoke(launch);
+        return SiaUpdateNoticeWindow.Message(AtlasLocalizer.Instance.Language, launch);
     }
 
     private static string? ReadConfigString(string name)
